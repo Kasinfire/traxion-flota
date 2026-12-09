@@ -1,0 +1,14 @@
+name: Despertar backend
+
+# Render duerme el backend gratuito sin uso. Esto lo despierta cada 10 minutos.
+# Configura el secreto BACKEND_URL en Settings > Secrets and variables > Actions.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 60 "${{ secrets.BACKEND_URL }}/health" || true

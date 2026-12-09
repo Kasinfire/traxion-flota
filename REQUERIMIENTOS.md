@@ -31,6 +31,7 @@ Si eres una IA ayudando a alguien del equipo, lee esto antes de generar código 
 - Verde no es una autorización de circulación ni significa que la unidad esté disponible. Es una prioridad de mantenimiento.
 - No presentes una función simulada como si estuviera implementada, ni en la app ni en el README.
 - Respeta la estructura de carpetas de la sección 7 y la arquitectura en capas (routes → controllers → services → rules).
+- No te repitas (DRY). Antes de crear algo, busca si ya existe en la base compartida (sección 7). Si copias un bloque por segunda vez, conviértelo en función o componente.
 - Commits con Conventional Commits y el ID del requerimiento, por ejemplo `feat(rules): agrega regla S-03 (RF-14)`.
 - La llave `service_role` de Supabase y las llaves del LLM solo van en el backend, en `.env`. Nunca en el frontend ni en el repo.
 - Textos de la interfaz en español de México.
@@ -122,7 +123,20 @@ Respuesta de `/api/agente`
 }
 ```
 
-`GET /api/unidades` acepta `?estado=programada` para que el taller vea sus órdenes sin otro endpoint.
+`GET /api/unidades` regresa la flota ya ordenada (reglas 10.1) y acepta `?estado=programada` para que el taller vea sus órdenes sin otro endpoint. Cada unidad trae
+
+```json
+{
+  "id": "U-07",
+  "tipo_unidad": "autobus",
+  "ruta": { "id": "R-12", "nombre": "Ruta 12", "condicion": "sierra" },
+  "estado_mantenimiento": "sin_accion",
+  "costo_de_esperar": 63000,
+  "evaluacion": { "...": "objeto de la sección 11 de docs/reglas_de_riesgo.md" }
+}
+```
+
+`POST /api/agente` no guarda estado entre turnos: recibe `{ unidad_id, mensajes: [{ rol, texto }], datos_extraidos }` con el historial completo.
 
 En el chat, el resultado del motor se muestra en una tarjeta aparte (semáforo, acción, urgencia, factores) y la explicación va debajo con la etiqueta "Explicación generada por IA" o "Explicación automática". Así se ve qué decidieron las reglas y qué redactó la IA. El operador ve la versión simplificada de la tarjeta (UX-15).
 
@@ -336,130 +350,100 @@ Arquitectura en capas. Las rutas solo reciben la petición, los controladores co
 
 Dirección de las dependencias: `routes → middlewares → controllers → agent → services → rules`. Nada importa hacia atrás, y `rules/` no importa nada fuera de `rules/`. Todo lo que se calcula (riesgo, costo de esperar, candidata para reasignar) es una función pura en `rules/`. Los servicios solo leen y escriben datos.
 
+**No te repitas (DRY).** Antes de crear algo, busca si ya existe. Cada cosa vive en un solo lugar
+
+| Qué | Dónde vive | No hagas |
+|---|---|---|
+| Colores, tipografía, radios, espacios | `frontend/src/styles/tokens.css` | Escribir un hex suelto en un componente |
+| Botón, tarjeta, etiqueta, campo, layout con menú y pie | `frontend/src/components/base/` | Copiar el estilo de un botón a otro componente |
+| Color y texto por nivel, aviso al operador por urgencia | `frontend/src/lib/niveles.js` | Repetir `if (nivel === 'rojo')` en cada pantalla |
+| Llamadas al backend, token y tiempo límite | `frontend/src/services/api.js` | Usar `fetch` directo en una página |
+| Cálculo de riesgo, costo y reasignación | `backend/src/rules/` | Calcular algo del riesgo en un controlador o en el frontend |
+| Orden de la tabla de flota | El backend (`GET /api/unidades` ya viene ordenado) | Volver a ordenar en el frontend |
+| Errores del backend | `backend/src/utils/errores.js` y `middlewares/errores.js` | `res.status(500).json(...)` a mano en cada ruta |
+| Pesos, umbrales, catálogos y palabras de S-02 | `backend/src/rules/config.js` | Números mágicos en `riesgo.js` |
+
 ```
-milla/
+traxion-flota/
 ├── README.md
 ├── REQUERIMIENTOS.md
 ├── BITACORA_IA.md
 ├── CONTRIBUTING.md            # cómo trabajamos (ramas, commits, PR)
-├── LICENSE                    # MIT, el repo es público
-├── .gitignore                 # .env, node_modules, dist
+├── .gitignore
 ├── .prettierrc                # un solo formato para backend y frontend
 ├── .github/
 │   ├── pull_request_template.md
-│   ├── ISSUE_TEMPLATE/
-│   │   └── requerimiento.md
+│   ├── ISSUE_TEMPLATE/requerimiento.md
 │   └── workflows/
-│       ├── despertar-backend.yml  # ping programado a Render
-│       └── pruebas.yml            # corre lint y node --test en cada PR
+│       ├── despertar-backend.yml  # ping a Render cada 10 min (secreto BACKEND_URL)
+│       └── pruebas.yml            # npm test del backend en cada PR
 │
 ├── docs/
 │   ├── reglas_de_riesgo.md
-│   ├── guia_visual.md         # explicación con diagramas
-│   ├── ux.md                  # personas, journey map, heurísticas
+│   ├── guia_visual.md
+│   ├── ux.md
 │   ├── documento_ejecutivo.pdf
 │   ├── arquitectura.png
-│   └── wireframes/            # imágenes exportadas del canvas
+│   ├── tareas/                # una guía por tarea para pasarle a la IA
+│   └── wireframes/
 │
 ├── supabase/
-│   ├── schema.sql             # tablas y RLS
-│   └── seed.sql               # 15 a 20 unidades de la demo
+│   ├── schema.sql
+│   └── seed.sql
 │
 ├── backend/
-│   ├── package.json           # "type": "module". Scripts dev, start, test, lint, respaldo
+│   ├── package.json           # scripts dev, start, test, lint, respaldo
 │   ├── eslint.config.js
-│   ├── .env.example           # SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GEMINI_API_KEY, PORT, FRONTEND_URL
-│   ├── scripts/
-│   │   └── generar_respaldo.js    # pide GET /api/unidades y escribe frontend/public/flota_respaldo.json
+│   ├── .env.example
+│   ├── scripts/generar_respaldo.js
 │   ├── src/
-│   │   ├── server.js          # arranca el servidor
-│   │   ├── app.js             # Express, CORS, rutas y manejo de errores
-│   │   ├── config/
-│   │   │   ├── env.js
-│   │   │   ├── supabase.js    # cliente con service_role
-│   │   │   └── costos.json    # costos ficticios por sistema
-│   │   ├── routes/
-│   │   │   ├── sesion.routes.js
-│   │   │   ├── unidades.routes.js     # incluye reasignar, estado y servicio
-│   │   │   ├── evaluaciones.routes.js
-│   │   │   └── agente.routes.js
-│   │   ├── middlewares/
-│   │   │   ├── auth.js        # valida el token y revisa el perfil de cada ruta (RNF-11)
-│   │   │   └── errores.js
-│   │   ├── controllers/
-│   │   │   ├── sesion.controller.js
-│   │   │   ├── unidades.controller.js
-│   │   │   ├── evaluaciones.controller.js
-│   │   │   └── agente.controller.js
-│   │   ├── agent/
-│   │   │   ├── agente.js      # conversación y function calling
-│   │   │   ├── herramientas.js # obtener_unidad y evaluar_unidad
-│   │   │   ├── prompts.js
-│   │   │   └── plantilla.js   # explicación sin LLM. Función pura, también la usa evaluaciones
-│   │   ├── services/
-│   │   │   ├── sesion.service.js       # Supabase Auth y tabla empleados
-│   │   │   ├── unidades.service.js
-│   │   │   ├── evaluaciones.service.js # junta datos, llama al motor y guarda
-│   │   │   ├── reasignacion.service.js # aplica el cambio de ruta confirmado
-│   │   │   └── taller.service.js       # agenda_taller y servicios
-│   │   └── rules/
-│   │       ├── config.js      # pesos, umbrales, palabras S-02, catálogos fijos y VERSION_REGLAS
-│   │       ├── validacion.js  # V-01 a V-05
-│   │       ├── faltantes.js   # faltantes y confianza
-│   │       ├── riesgo.js      # evaluarUnidad()
-│   │       ├── botones.js     # traduce la captura con botones (reglas 5.5)
-│   │       ├── costos.js      # costo de esperar (reglas 13.1)
-│   │       └── reasignacion.js # elige la candidata (reglas 13.2)
+│   │   ├── server.js
+│   │   ├── app.js             # CORS, /health, rutas y manejo de errores
+│   │   ├── config/            # env.js, supabase.js, costos.json
+│   │   ├── routes/            # sesion, unidades, evaluaciones, agente
+│   │   ├── middlewares/       # auth.js (RNF-11), errores.js
+│   │   ├── controllers/       # sesion, unidades, evaluaciones, agente
+│   │   ├── agent/             # agente.js, herramientas.js, prompts.js, plantilla.js
+│   │   ├── services/          # sesion, unidades, evaluaciones, reasignacion, taller
+│   │   ├── rules/             # config, validacion, faltantes, riesgo, botones, costos, reasignacion
+│   │   └── utils/errores.js   # ErrorApp y manejar() para no repetir try/catch
 │   └── tests/
-│       ├── fixtures/          # unidades de entrada para T-01 a T-12
-│       ├── riesgo.test.js     # T-01 a T-12
-│       ├── botones.test.js
-│       └── diferenciadores.test.js # costos y reasignación
+│       ├── fixtures/
+│       └── riesgo.test.js     # T-01 a T-12 y el caso con botones
 │
 └── frontend/
     ├── package.json
     ├── eslint.config.js
+    ├── vite.config.js
+    ├── vercel.json            # todas las rutas a index.html
     ├── .env.example           # VITE_API_URL y VITE_DEMO
     ├── index.html
-    ├── public/
-    │   └── flota_respaldo.json
+    ├── public/flota_respaldo.json
     └── src/
         ├── main.jsx
-        ├── App.jsx            # rutas y rutas protegidas por perfil
-        ├── pages/
-        │   ├── Inicio.jsx     # número de empleado, contraseña o unidad (RF-31, RF-34)
-        │   ├── Flota.jsx      # indicadores + tabla
-        │   ├── Unidad.jsx     # tarjeta de datos + resultado + chat
-        │   ├── Reportar.jsx   # operador: chat o captura con botones y Mis reportes
-        │   └── Taller.jsx     # órdenes de hoy y resultado (RF-36)
+        ├── App.jsx            # rutas
+        ├── styles/            # tokens.css, base.css, componentes.css
+        ├── lib/niveles.js     # color y texto por nivel, urgencia corta, aviso al operador
+        ├── services/api.js    # único cliente del backend
+        ├── hooks/             # useSesion.js, useUnidades.js
         ├── components/
+        │   ├── base/          # Layout, Boton, Tarjeta, Etiqueta, Campo
         │   ├── Semaforo.jsx
-        │   ├── Indicadores.jsx
-        │   ├── TablaFlota.jsx
-        │   ├── TarjetaDatos.jsx
-        │   ├── Resultado.jsx  # completo para coordinación, simplificado para el operador
-        │   ├── Chat.jsx
-        │   ├── RespuestasRapidas.jsx
-        │   ├── CapturaBotones.jsx  # plan B sin IA (RNF-07)
-        │   ├── TarjetaAccion.jsx   # programar, reasignar, liberar
-        │   └── AvisoServidor.jsx   # despertando, sin conexión, respaldo (UX-11, RNF-10)
-        ├── hooks/
-        │   ├── useUnidades.js
-        │   └── useSesion.js
-        ├── services/
-        │   └── api.js         # todas las llamadas al backend
-        └── styles/
+        │   ├── Indicadores.jsx, TablaFlota.jsx, TarjetaDatos.jsx, Resultado.jsx
+        │   ├── Chat.jsx, RespuestasRapidas.jsx, CapturaBotones.jsx
+        │   └── TarjetaAccion.jsx, AvisoServidor.jsx
+        └── pages/             # Inicio, Flota, Unidad, Reportar, Taller
 ```
 
 Qué cambió contra la v2 y por qué
 
-- La carpeta raíz se llama `milla/`, como la solución.
 - Se agregaron `sesion.*` y `middlewares/auth.js`. La API ya tenía `/api/sesion` y RNF-11 pide revisar el perfil en el backend, pero no había dónde ponerlo.
-- El costo de esperar y la elección de candidata pasaron de `services/` a `rules/` como funciones puras, para probarlas sin Supabase. Los servicios solo leen y escriben.
-- `scripts/` pasó a `backend/scripts/`. En la raíz no hay `package.json`, y el script necesita el backend.
-- El frontend suma las páginas `Inicio`, `Reportar` y `Taller` (antes solo había Flota y Unidad, y el inicio es prioridad Alta por RF-34), y los componentes `CapturaBotones` y `AvisoServidor`.
-- `frontend/.env.example` incluye `VITE_DEMO`, que pide RNF-13.
-- Se agregó `pruebas.yml` para que el motor se pruebe en cada PR, y `LICENSE` porque el repo es público.
+- El costo de esperar y la elección de candidata pasaron de `services/` a `rules/` como funciones puras, para probarlas sin Supabase.
+- `scripts/` pasó a `backend/scripts/`. En la raíz no hay `package.json`.
+- El frontend suma las páginas `Inicio`, `Reportar` y `Taller`, la base compartida (`components/base/`, `lib/niveles.js`, `styles/tokens.css`) y los componentes `CapturaBotones` y `AvisoServidor`.
+- `frontend/.env.example` incluye `VITE_DEMO` (RNF-13).
+- `docs/tareas/` con una guía por tarea para que la IA de cada quien siga las mismas reglas.
+- Pruebas: solo `riesgo.test.js` (RNF-08) y un workflow que la corre en cada PR. No hay pruebas de frontend: en un hackatón no compensan.
 
 ---
 
@@ -640,6 +624,8 @@ Siguientes pasos que mencionamos en el README y el pitch
 Ajustes después de revisar los wireframes contra las reglas. No cambian pesos, umbrales ni casos de prueba.
 
 - Estructura del repo corregida (sección 7). La lista de cambios está al final de esa sección
+- Regla DRY en la sección 0 y la sección 7
+- Contrato de `GET /api/unidades` y de la petición a `POST /api/agente` (2.3)
 - RF-16 incluye la regla de piso visible. Nuevos RF-36 (resultado del taller) y UX-15 (resultado simplificado para el operador)
 - UX-04 y UX-09 reflejan los wireframes reales: alta fidelidad y en escritorio, con el operador en CSS responsivo
 - RNF-07 apunta a la captura con botones de `reglas_de_riesgo.md` 5.5

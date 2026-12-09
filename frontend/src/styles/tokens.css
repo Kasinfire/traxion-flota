@@ -1,0 +1,50 @@
+/* Única fuente de colores, tipografía y medidas. Valores tomados de los wireframes.
+   Usa siempre var(--...). No escribas un hex en un componente. */
+:root {
+  /* Superficies y texto */
+  --fondo: #eef0ec;
+  --superficie: #ffffff;
+  --superficie-suave: #f5f6f2;
+  --tinta: #20332e;
+  --tinta-media: #3a4a45;
+  --tinta-suave: #5f6e69;
+  --borde: #d9ded8;
+
+  /* Marca */
+  --marca: #247b60;
+  --marca-oscura: #1b5e49;
+  --marca-clara: #ddefe7;
+
+  /* Semáforo: color del punto, texto legible y fondo de etiqueta */
+  --rojo: #d64933;
+  --rojo-texto: #a8321f;
+  --rojo-fondo: #f3b7ab;
+  --amarillo: #d99a2b;
+  --amarillo-texto: #8a5a0b;
+  --amarillo-fondo: #fbe6c8;
+  --verde: #247b60;
+  --verde-texto: #1b5e49;
+  --verde-fondo: #ddefe7;
+  --sin-dato: #9aa8a2;
+
+  /* Tipografía */
+  --fuente: 'Inter', system-ui, sans-serif;
+  --texto-xs: 12px;
+  --texto-sm: 13px;
+  --texto-md: 14px;
+  --texto-lg: 22px;
+  --texto-xl: 34px;
+
+  /* Medidas */
+  --radio-sm: 6px;
+  --radio-md: 12px;
+  --radio-lg: 14px;
+  --radio-pildora: 999px;
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 20px;
+  --espacio-6: 28px;
+  --toque: 44px; /* tamaño mínimo de botones */
+}
