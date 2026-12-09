@@ -1,3 +1,5 @@
+/* Hallmark · check · redesign: coordinación en bento · scope: app · built: the project · theme: brand (tokens de los wireframes) · signature: el autobús isométrico con la falla marcada */
+/* Crítica: coordinación se veía genérica (tarjetas planas, texto delgado); ahora bento, títulos con peso y la unidad del caso como protagonista. */
 /* Única fuente de colores, tipografía y medidas. Valores tomados de los wireframes.
    Usa siempre var(--...). No escribas un hex en un componente. */
 :root {
@@ -27,7 +29,19 @@
   --verde-fondo: #ddefe7;
   --violeta-fondo: #eee9fb;
   --violeta-texto: #6543a5;
+  --texto-invertido: #ffffff; /* texto sobre tinta, marca o semáforo */
+  --sombra-flotante: 0 10px 30px rgb(32 51 46 / 0.18); /* menús, avisos y ventanas */
+  --velo: rgb(32 51 46 / 0.45); /* fondo detrás de una ventana */
   --sin-dato: #9aa8a2;
+  --acento: #d4f06b; /* tarjeta de costo; no es color de semáforo */
+  --acento-tinta: rgb(32 51 46 / 0.1);
+  /* Autobús isométrico */
+  --iso-techo: #ffffff;
+  --iso-lado: #f4f6f3;
+  --iso-frente: #e2e7e1;
+  --iso-linea: #cdd3cc;
+  --iso-escotilla: #e6eae5;
+  --iso-sombra: rgb(32 51 46 / 0.08);
 
   /* Tipografía */
   --fuente: 'Inter', system-ui, sans-serif;
@@ -36,11 +50,13 @@
   --texto-md: 14px;
   --texto-lg: 22px;
   --texto-xl: 34px;
+  --texto-2xl: 56px; /* cifras protagonistas */
 
   /* Medidas */
   --radio-sm: 6px;
   --radio-md: 12px;
   --radio-lg: 14px;
+  --radio-xl: 24px; /* tarjetas de coordinación */
   --radio-pildora: 999px;
   --espacio-1: 4px;
   --espacio-2: 8px;

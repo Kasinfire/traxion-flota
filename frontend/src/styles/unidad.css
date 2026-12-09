@@ -6,11 +6,11 @@
   width: var(--toque); height: var(--toque); border-radius: var(--radio-pildora); background: var(--superficie);
   display: grid; place-items: center; text-decoration: none; font-size: 18px; flex: none;
 }
-.unidad-columnas { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--espacio-5); }
-.columna { display: flex; flex-direction: column; gap: var(--espacio-5); min-width: 0; }
+.unidad-columnas { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--espacio-4); }
+.columna { display: flex; flex-direction: column; gap: var(--espacio-4); min-width: 0; }
 @media (max-width: 1000px) { .unidad-columnas { grid-template-columns: minmax(0, 1fr); } }
 
-.texto-suave { color: var(--tinta-suave); font-size: var(--texto-sm); }y 
+.texto-suave { color: var(--tinta-suave); font-size: var(--texto-sm); }
 .nota { color: var(--tinta-suave); font-size: var(--texto-sm); margin: var(--espacio-3) 0 0; }
 .nota p { margin: 0 0 var(--espacio-1); }
 .numero-grande { font-size: var(--texto-xl); font-weight: 300; letter-spacing: -0.02em; line-height: 1.1; }
@@ -21,11 +21,12 @@
 .aviso-ok { background: var(--marca-clara); color: var(--marca-oscura); border-radius: var(--radio-md); padding: var(--espacio-3) var(--espacio-4); margin: 0 0 var(--espacio-3); }
 
 /* Estado por sistema */
-.sistemas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 700px) { .sistemas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.sistema { background: var(--superficie-suave); border-radius: 10px; padding: 14px; }
-.sistema-alerta { background: var(--amarillo-fondo); }
-.sistema-nombre { display: flex; align-items: center; gap: var(--espacio-2); font-size: 15px; }
+.sistemas-con-autobus { display: grid; grid-template-columns: minmax(180px, 250px) minmax(0, 1fr); gap: var(--espacio-4); align-items: center; }
+.sistemas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 700px) { .sistemas-con-autobus { grid-template-columns: minmax(0, 1fr); } .sistemas-con-autobus .autobus-iso { max-height: 170px; } .sistemas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sistema { background: var(--superficie-suave); border-radius: var(--radio-md); padding: 12px 14px; }
+.sistema-alerta, .sistema-alerta .texto-suave { color: var(--texto-invertido); }
+.sistema-nombre { display: flex; align-items: center; gap: var(--espacio-2); font-size: 15px; font-weight: 600; }
 .sistema-estado { margin-top: var(--espacio-2); }
 
 /* Desglose del puntaje */
@@ -50,3 +51,21 @@
 .candidata { display: flex; align-items: center; gap: var(--espacio-3); border-radius: 10px; padding: var(--espacio-3) 14px; background: var(--superficie-suave); cursor: pointer; min-height: var(--toque); }
 .candidata input { width: 18px; height: 18px; accent-color: var(--marca); }
 .candidata-activa { box-shadow: inset 0 0 0 2px var(--marca); }
+
+/* Encabezado con acciones y seguimiento del taller */
+.encabezado-acciones { display: flex; gap: var(--espacio-2); flex-wrap: wrap; }
+.unidad-etiquetas { display: flex; align-items: center; gap: var(--espacio-3); flex-wrap: wrap; margin-top: calc(-1 * var(--espacio-2)); }
+.unidad-etiquetas .urgencia-larga { margin: 0; }
+.seguimiento { list-style: none; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--espacio-4); padding: 18px 24px; }
+@media (max-width: 900px) { .seguimiento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.paso { display: flex; gap: var(--espacio-3); align-items: center; min-width: 0; }
+.paso > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.paso-numero { width: 28px; height: 28px; border-radius: var(--radio-pildora); display: grid; place-items: center; font-size: var(--texto-sm); font-weight: 600; flex: none; background: var(--fondo); color: var(--tinta-suave); }
+.paso-hecho .paso-numero { background: var(--marca); color: var(--texto-invertido); }
+.paso-actual .paso-numero { background: var(--amarillo); color: var(--texto-invertido); }
+.paso-titulo { font-size: var(--texto-md); }
+.paso-siguiente .paso-titulo { color: var(--tinta-suave); }
+.paso .texto-suave { font-size: var(--texto-xs); }
+
+/* Aire entre las barras del puntaje y la explicación de la regla */
+.desglose + .nota { margin-top: var(--espacio-5); }
