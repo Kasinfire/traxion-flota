@@ -28,7 +28,9 @@ npm install
 npm run dev
 ```
 
-Abre http://localhost:3000/health. Si responde `{"ok":true}`, el backend está listo. Las llaves de Supabase y Gemini se piden al equipo y van solo en `backend/.env`.
+Abre http://localhost:3000/health. Si responde `{"ok":true}`, el backend está listo. Sin llaves funciona con los datos de prueba en memoria (`FUENTE_DATOS=memoria`). La llave de Gemini y las de Supabase van solo en `backend/.env`.
+
+`npm test` corre las pruebas del motor. `npm run seed` regenera `supabase/seed.sql` y `npm run respaldo` regenera `frontend/public/flota_respaldo.json`, los dos desde `backend/src/data/semilla.js`.
 
 **Frontend** (http://localhost:5173)
 

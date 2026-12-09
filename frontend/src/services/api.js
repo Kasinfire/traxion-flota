@@ -2,9 +2,12 @@
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 const TIEMPO_LIMITE_MS = 15000;
 
-let token = null;
+// El token vive en sessionStorage: sobrevive a recargar la página y se borra al cerrar la pestaña.
+let token = sessionStorage.getItem('milla_token');
 export const guardarToken = (nuevo) => {
   token = nuevo;
+  if (nuevo) sessionStorage.setItem('milla_token', nuevo);
+  else sessionStorage.removeItem('milla_token');
 };
 
 export class ErrorApi extends Error {
@@ -38,8 +41,27 @@ async function pedir(metodo, ruta, cuerpo) {
   }
 }
 
+// Un endpoint de REQUERIMIENTOS 2.3 = una función de una línea. Agrega aquí los que falten.
 export const api = {
   salud: () => pedir('GET', '/health'),
-  // Agrega aquí cada endpoint de REQUERIMIENTOS 2.3 como una función de una línea:
-  // unidades: () => pedir('GET', '/api/unidades'),
+
+  // Sesión. iniciarSesion regresa { numero, nombre, perfil, unidad, token } y guarda el token.
+  identificar: (numero) => pedir('POST', '/api/sesion/identificar', { numero }),
+  iniciarSesion: async ({ numero, contrasena, unidad }) => {
+    const sesion = await pedir('POST', '/api/sesion', { numero, contrasena, unidad });
+    guardarToken(sesion.token);
+    return sesion;
+  },
+  cerrarSesion: async () => {
+    await pedir('DELETE', '/api/sesion').catch(() => {});
+    guardarToken(null);
+  },
+
+  // Flota ya ordenada por prioridad. estado opcional, por ejemplo 'programada'.
+  unidades: (estado) => pedir('GET', `/api/unidades${estado ? `?estado=${estado}` : ''}`),
+  unidad: (id) => pedir('GET', `/api/unidades/${id}`),
+
+  // Captura con botones o datos estructurados. Regresa el objeto del motor (reglas 11).
+  evaluar: ({ unidad_id, reporte, canal = 'botones' }) =>
+    pedir('POST', '/api/evaluaciones', { unidad_id, reporte, canal }),
 };
