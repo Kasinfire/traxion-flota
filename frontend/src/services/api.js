@@ -10,6 +10,21 @@ export const guardarToken = (nuevo) => {
   else sessionStorage.removeItem('milla_token');
 };
 
+// Quién entró (número, nombre, perfil y unidad), para el menú y para proteger las rutas.
+// Vive junto al token y se borra con él.
+export const leerSesion = () => {
+  if (!token) return null;
+  try {
+    return JSON.parse(sessionStorage.getItem('milla_sesion'));
+  } catch {
+    return null;
+  }
+};
+const guardarSesion = (sesion) => {
+  if (sesion) sessionStorage.setItem('milla_sesion', JSON.stringify(sesion));
+  else sessionStorage.removeItem('milla_sesion');
+};
+
 export class ErrorApi extends Error {
   constructor(status, mensaje) {
     super(mensaje);
@@ -50,11 +65,14 @@ export const api = {
   iniciarSesion: async ({ numero, contrasena, unidad }) => {
     const sesion = await pedir('POST', '/api/sesion', { numero, contrasena, unidad });
     guardarToken(sesion.token);
+    const { token: _token, ...datos } = sesion;
+    guardarSesion(datos);
     return sesion;
   },
   cerrarSesion: async () => {
     await pedir('DELETE', '/api/sesion').catch(() => {});
     guardarToken(null);
+    guardarSesion(null);
   },
 
   // Flota ya ordenada por prioridad. estado opcional, por ejemplo 'programada'.
@@ -65,6 +83,18 @@ export const api = {
   actualizarUnidad: (id, cambios) => pedir('PATCH', `/api/unidades/${id}`, cambios),
   cambiarEstado: (id, estado) => pedir('PATCH', `/api/unidades/${id}/estado`, { estado }),
   reasignar: (id, candidata_id) => pedir('POST', `/api/unidades/${id}/reasignar`, { candidata_id }),
+
+  // Agenda del taller (reglas 13.4). cita = { fecha, bahia, hora_inicio, duracion_horas, indicaciones }.
+  agenda: (fecha) => pedir('GET', `/api/agenda${fecha ? `?fecha=${fecha}` : ''}`),
+  programar: (id, cita) => pedir('POST', `/api/unidades/${id}/agenda`, cita),
+  // Reglas 13.3: liberar después del taller, o regresarle el resultado con un comentario.
+  liberar: (id) => pedir('POST', `/api/unidades/${id}/liberar`),
+  regresarAlTaller: (id, comentario) =>
+    pedir('POST', `/api/unidades/${id}/regresar`, { comentario }),
+
+  // Taller (RF-36): envía lo que encontró. cuerpo = { codigo_confirmado, alerta_correcta, hallazgos,
+  // costos: [{ concepto, monto }] }. Regresa el detalle con `servicio_actual`.
+  registrarServicio: (id, cuerpo) => pedir('POST', `/api/unidades/${id}/servicio`, cuerpo),
 
   // Captura con botones o datos estructurados. Regresa el objeto del motor (reglas 11).
   evaluar: ({ unidad_id, reporte, canal = 'botones' }) =>

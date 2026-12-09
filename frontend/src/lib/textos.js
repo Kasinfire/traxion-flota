@@ -26,6 +26,9 @@ export const ESTADO_MANTENIMIENTO = {
   liberada: 'Liberada',
 };
 
+// Respuesta del taller a "¿La alerta de MILLA era correcta?" (RF-36).
+export const ALERTA_CORRECTA = { si: 'Sí', en_parte: 'En parte', no: 'No' };
+
 // Faltantes del motor (reglas 5) en palabras de coordinación.
 export const NOMBRE_DATO = {
   km_desde_servicio: 'Km desde el último servicio',

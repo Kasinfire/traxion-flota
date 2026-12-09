@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Boton, Etiqueta, Layout, Tarjeta } from '../components/base';
+import { Boton, Etiqueta, Tarjeta } from '../components/base';
 import TarjetaAccion from '../components/TarjetaAccion.jsx';
 import TarjetaDatos from '../components/TarjetaDatos.jsx';
 import CostoEsperar from '../components/unidad/CostoEsperar.jsx';
 import DesglosePuntaje from '../components/unidad/DesglosePuntaje.jsx';
 import EstadoSistemas from '../components/unidad/EstadoSistemas.jsx';
 import FaltaConfirmar from '../components/unidad/FaltaConfirmar.jsx';
-import { CONFIANZA, NIVELES, NIVEL_NOMBRE, URGENCIA_CORTA } from '../lib/niveles.js';
+import Seguimiento from '../components/unidad/Seguimiento.jsx';
+import Aviso from '../components/Aviso.jsx';
+import LayoutCoordinacion from '../components/LayoutCoordinacion.jsx';
+import Liberar from '../components/modales/Liberar.jsx';
+import ProgramarTaller from '../components/modales/ProgramarTaller.jsx';
+import { CONFIANZA, NIVELES, NIVEL_NOMBRE } from '../lib/niveles.js';
 import { TIPO_UNIDAD, nombreRuta } from '../lib/textos.js';
 import { api } from '../services/api.js';
 import '../styles/unidad.css';
@@ -17,6 +22,8 @@ export default function Unidad() {
   const { id } = useParams();
   const [unidad, setUnidad] = useState(null);
   const [error, setError] = useState(null);
+  const [modal, setModal] = useState(null);
+  const [aviso, setAviso] = useState(null);
 
   const cargar = useCallback(() => {
     setError(null);
@@ -39,6 +46,18 @@ export default function Unidad() {
 
   const e = unidad.evaluacion;
   const guardar = async (accion) => setUnidad(await accion());
+  const estado = unidad.estado_mantenimiento;
+
+  // Programar deja deshacer unos segundos: regresa la unidad al estado de antes y libera la bahía.
+  const programada = (detalle, { bahia, inicio, dia }) => {
+    const antes = estado === 'liberada' ? 'pendiente' : estado;
+    setUnidad(detalle);
+    setModal(null);
+    setAviso({
+      texto: `${unidad.id} programada ${dia.toLowerCase()} ${inicio} en ${bahia}. El taller ya la ve en sus órdenes.`,
+      deshacer: async () => setUnidad(await api.cambiarEstado(unidad.id, antes)),
+    });
+  };
 
   return (
     <Pantalla>
@@ -53,14 +72,28 @@ export default function Unidad() {
             {nombreRuta(unidad.ruta)}
           </div>
         </div>
+        <div className="encabezado-acciones">
+          {estado === 'en_taller' && unidad.servicio_actual && (
+            <Boton onClick={() => setModal('liberar')}>Revisar y liberar</Boton>
+          )}
+          {['sin_accion', 'pendiente', 'liberada'].includes(estado) && e.nivel !== 'verde' && (
+            <Boton onClick={() => setModal('programar')}>Programar taller</Boton>
+          )}
+          <Boton variante="secundario" a={`/reportes?unidad=${unidad.id}`}>
+            Reporte
+          </Boton>
+        </div>
+      </header>
+      <div className="unidad-etiquetas">
         <Etiqueta nivel={e.nivel}>
-          {NIVEL_NOMBRE[e.nivel]} · {NIVELES[e.nivel].accion} · {URGENCIA_CORTA[e.urgencia_nivel]}
+          {NIVEL_NOMBRE[e.nivel]}: {NIVELES[e.nivel].accion.toLowerCase()}
         </Etiqueta>
         {e.confianza !== 'alta' && (
           <Etiqueta nivel="amarillo">Confianza {CONFIANZA[e.confianza].toLowerCase()}</Etiqueta>
         )}
-      </header>
-      <p className="urgencia-larga">{e.urgencia}</p>
+        <span className="urgencia-larga">{e.urgencia.replace(' · ', ': ')}</span>
+      </div>
+      <Seguimiento unidad={unidad} />
 
       <div className="unidad-columnas">
         <div className="columna">
@@ -72,7 +105,8 @@ export default function Unidad() {
           <TarjetaAccion
             key={unidad.id}
             unidad={unidad}
-            onEstado={(estado) => guardar(() => api.cambiarEstado(unidad.id, estado))}
+            onEstado={(nuevo) => guardar(() => api.cambiarEstado(unidad.id, nuevo))}
+            onLiberar={() => setModal('liberar')}
             onReasignar={async (candidata) => {
               const res = await api.reasignar(unidad.id, candidata);
               setUnidad(res.unidad);
@@ -88,11 +122,31 @@ export default function Unidad() {
           <UltimoReporte reporte={unidad.ultimo_reporte} />
         </div>
       </div>
+
+      {modal === 'programar' && (
+        <ProgramarTaller
+          unidad={unidad}
+          onCerrar={() => setModal(null)}
+          onProgramado={programada}
+        />
+      )}
+      {modal === 'liberar' && (
+        <Liberar
+          unidad={unidad}
+          onCerrar={() => setModal(null)}
+          onListo={(detalle, texto) => {
+            setUnidad(detalle);
+            setModal(null);
+            setAviso({ texto });
+          }}
+        />
+      )}
+      {aviso && <Aviso {...aviso} onCerrar={() => setAviso(null)} />}
     </Pantalla>
   );
 }
 
-const Pantalla = ({ children }) => <Layout>{children}</Layout>;
+const Pantalla = ({ children }) => <LayoutCoordinacion>{children}</LayoutCoordinacion>;
 
 function UltimoReporte({ reporte }) {
   return (

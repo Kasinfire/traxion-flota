@@ -1,0 +1,40 @@
+/* Lenguaje de coordinación: tarjetas bento, títulos con peso, pestañas en pastilla.
+   Todo va bajo .coordinacion para no tocar Inicio, Taller ni Operador. Solo tokens de tokens.css. */
+
+/* Tablero de trabajo: ocupa todo el ancho de la pantalla (las demás vistas siguen con tope). */
+.layout.coordinacion > .layout-nav, .layout.coordinacion > .layout-main, .layout.coordinacion > .layout-pie { max-width: none; }
+
+/* Encabezado: logo, pestañas al centro, usuario */
+.coordinacion .layout-nav { padding-top: var(--espacio-4); }
+.coordinacion .layout-logo { font-weight: 700; min-width: 180px; }
+.coordinacion .menu-usuario { min-width: 180px; display: flex; justify-content: flex-end; }
+.nav-pestanas-hueco { flex: 1; display: flex; justify-content: center; }
+.nav-pestanas { list-style: none; margin: 0; padding: 4px; display: flex; gap: 4px; background: var(--superficie); border-radius: var(--radio-pildora); }
+.nav-pestanas a { display: flex; align-items: center; min-height: 40px; padding: 0 20px; border-radius: var(--radio-pildora); text-decoration: none; font-weight: 500; color: var(--tinta-suave); }
+.nav-pestanas a:hover { color: var(--tinta); background: var(--superficie-suave); }
+.nav-pestanas a.active { background: var(--tinta); color: var(--texto-invertido); }
+.nav-pestanas a:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .coordinacion .layout-logo, .coordinacion .menu-usuario { min-width: 0; }
+  .coordinacion .layout-nav { padding-inline: var(--espacio-4); gap: var(--espacio-3); }
+  .nav-pestanas a { padding: 0 14px; }
+}
+
+/* Tarjetas y títulos */
+.coordinacion .layout-main { gap: var(--espacio-4); }
+/* El tablero llena la altura de la ventana: crece la fila de arriba (la del autobús). */
+.coordinacion .layout-main > .bento { grid-template-rows: minmax(360px, 1fr) auto; }
+@media (max-width: 1180px) { .coordinacion .layout-main > .bento { grid-template-rows: none; } }
+.coordinacion .tarjeta { border-radius: var(--radio-xl); padding: 24px; }
+.coordinacion .tarjeta-titulo { font-size: 15px; font-weight: 600; color: var(--tinta); }
+.coordinacion .tarjeta-encabezado { align-items: center; margin-bottom: var(--espacio-4); }
+.coordinacion .titulo-unidad, .coordinacion .titulo-pagina { font-weight: 600; letter-spacing: -0.03em; }
+.titulo-pagina { margin: 0; font-size: 30px; line-height: 1.15; }
+.coordinacion .numero-grande { font-weight: 600; letter-spacing: -0.03em; }
+.coordinacion .etiqueta { border-radius: var(--radio-pildora); font-weight: 600; }
+.coordinacion .modal { border-radius: var(--radio-xl); }
+.coordinacion .modal-titulo { font-weight: 600; }
+.boton-claro { background: var(--superficie); color: var(--tinta); }
+.coordinacion .boton-icono:disabled { color: var(--sin-dato); cursor: not-allowed; }
+.coordinacion .boton-icono:hover:not(:disabled) { background: var(--borde); }
+.coordinacion .boton-icono:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }

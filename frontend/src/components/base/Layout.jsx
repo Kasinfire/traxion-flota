@@ -1,6 +1,14 @@
 import { Link } from 'react-router-dom';
 
-export default function Layout({ usuario, children, pie, pantallaCompleta = false }) {
+// `navegacion` va al centro del encabezado y `className` al contenedor (coordinación usa ambos).
+export default function Layout({
+  usuario,
+  navegacion,
+  className = '',
+  children,
+  pie,
+  pantallaCompleta = false,
+}) {
   const encabezado = (
     <nav className="layout-nav" aria-label="Principal">
       <Link to="/" className="layout-logo">
@@ -8,13 +16,9 @@ export default function Layout({ usuario, children, pie, pantallaCompleta = fals
         MILLA
       </Link>
 
-      {pantallaCompleta && (
-        <span className="inicio-eslogan">
-          Anticipa. Opera. Avanza.
-        </span>
-      )}
+      {pantallaCompleta && <span className="inicio-eslogan">Anticipa. Opera. Avanza.</span>}
 
-      <span style={{ flex: 1 }} />
+      {navegacion ?? <span style={{ flex: 1 }} />}
       {usuario}
     </nav>
   );
@@ -30,7 +34,7 @@ export default function Layout({ usuario, children, pie, pantallaCompleta = fals
   );
 
   return (
-    <div className="layout">
+    <div className={`layout ${className}`.trim()}>
       {pantallaCompleta ? (
         <section className="inicio-hero">
           {encabezado}

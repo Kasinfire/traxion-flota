@@ -3,8 +3,9 @@
 import costos from '../config/costos.json' with { type: 'json' };
 import { datos } from '../data/index.js';
 import { costoDeEsperar } from '../rules/costos.js';
-import { compararPrioridad, evaluarUnidad, reporteGuardado } from '../rules/riesgo.js';
+import { compararPrioridad, evaluarUnidad, reporteVigente } from '../rules/riesgo.js';
 import { ErrorApp } from '../utils/errores.js';
+import { servicioActual } from './taller.service.js';
 
 // Forma de cada unidad en GET /api/unidades (REQUERIMIENTOS 2.3).
 function resumen(unidad, evaluacion) {
@@ -15,6 +16,7 @@ function resumen(unidad, evaluacion) {
       ? { id: unidad.ruta.id, nombre: unidad.ruta.nombre, condicion: unidad.ruta.condicion }
       : null,
     estado_mantenimiento: unidad.estado_mantenimiento,
+    servicio_actual: servicioActual(unidad),
     costo_de_esperar: costoDeEsperar(evaluacion, costos),
     evaluacion,
   };
@@ -24,7 +26,7 @@ function resumen(unidad, evaluacion) {
 export const evaluarTodas = (unidades, catalogos, hoy = new Date()) =>
   unidades.map((unidad) => ({
     unidad,
-    evaluacion: evaluarUnidad(unidad, reporteGuardado(unidad.ultimo_reporte), catalogos, hoy),
+    evaluacion: evaluarUnidad(unidad, reporteVigente(unidad), catalogos, hoy),
   }));
 
 // Resumen de cada unidad ordenado por prioridad (reglas 10.1).
@@ -35,7 +37,7 @@ export function evaluarFlota(unidades, catalogos, hoy = new Date()) {
 }
 
 export async function evaluacionActual(unidad) {
-  return evaluarUnidad(unidad, reporteGuardado(unidad.ultimo_reporte), await datos.catalogos());
+  return evaluarUnidad(unidad, reporteVigente(unidad), await datos.catalogos());
 }
 
 // Un reporte nuevo (chat o botones): valida, corre el motor y guarda reporte y evaluación.

@@ -1,0 +1,47 @@
+/* Contenido de las ventanas de coordinación: capturar, programar y liberar. Solo tokens. */
+
+/* Capturar datos */
+.form-capturar { display: flex; flex-direction: column; gap: var(--espacio-4); }
+.dato { border: 0; margin: 0; padding: 0; min-width: 0; }
+.dato legend { color: var(--tinta-suave); font-size: var(--texto-sm); margin-bottom: var(--espacio-2); padding: 0; }
+.elecciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--espacio-2); }
+.elecciones-2 { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.eleccion { display: flex; align-items: center; gap: 10px; background: var(--superficie-suave); border-radius: 10px; padding: 0 14px; min-height: var(--toque); cursor: pointer; }
+.eleccion input { accent-color: var(--marca); width: 16px; height: 16px; }
+.eleccion-activa { background: var(--marca-clara); }
+.entrada-con-unidad { position: relative; display: flex; align-items: center; }
+.entrada-con-unidad .texto-suave { position: absolute; right: 14px; pointer-events: none; }
+@media (max-width: 560px) { .elecciones, .elecciones-2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* Programar taller */
+.agenda-controles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--espacio-3); margin-bottom: var(--espacio-4); }
+@media (max-width: 700px) { .agenda-controles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.agenda { display: flex; flex-direction: column; gap: var(--espacio-2); }
+.agenda-fila { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--espacio-3); align-items: center; }
+.agenda-fila .texto-suave { font-size: var(--texto-xs); }
+.agenda-pista { position: relative; height: 52px; }
+.agenda-horas .agenda-pista { height: 18px; }
+.agenda-horas .agenda-pista span { position: absolute; transform: translateX(-50%); font-size: var(--texto-xs); color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.agenda-horas .agenda-pista span:first-child { transform: none; }
+.agenda-horas .agenda-pista span:last-child { transform: translateX(-100%); }
+.agenda-carril { background: var(--superficie-suave); border-radius: 10px; cursor: copy; }
+.bloque { position: absolute; top: 5px; bottom: 5px; border-radius: 8px; padding: 5px 9px; font-size: var(--texto-xs); display: flex; flex-direction: column; justify-content: center; overflow: hidden; white-space: nowrap; pointer-events: none; line-height: 1.3; }
+.bloque-ocupado { background: var(--borde); color: var(--tinta-media); }
+.bloque-elegido { background: var(--marca); color: var(--texto-invertido); }
+.bloque-choque { background: var(--rojo-fondo); color: var(--rojo-texto); box-shadow: inset 0 0 0 2px var(--rojo); }
+.agenda-ahora { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--violeta-texto); pointer-events: none; }
+.aviso-agenda { display: flex; align-items: center; gap: 10px; background: var(--marca-clara); color: var(--marca-oscura); border-radius: var(--radio-md); padding: var(--espacio-3) var(--espacio-4); margin: var(--espacio-4) 0 0; }
+.aviso-agenda .semaforo-punto { background: var(--marca); }
+.aviso-agenda-error { background: var(--rojo-fondo); color: var(--rojo-texto); }
+.aviso-agenda-error .semaforo-punto { background: var(--rojo); }
+@media (max-width: 600px) { .agenda-fila { grid-template-columns: 70px minmax(0, 1fr); } .bloque span { display: none; } }
+
+/* Liberar */
+.liberar-columnas { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--espacio-6); }
+@media (max-width: 700px) { .liberar-columnas { grid-template-columns: minmax(0, 1fr); } }
+.verificacion { display: flex; gap: var(--espacio-3); align-items: flex-start; padding: 10px 0; cursor: pointer; }
+.verificacion input { accent-color: var(--marca); width: 20px; height: 20px; margin: 1px 0 0; flex: none; }
+.verificacion > span { display: flex; flex-direction: column; gap: 2px; }
+.aviso-alerta { border-radius: var(--radio-md); padding: var(--espacio-3) var(--espacio-4); font-size: var(--texto-sm); margin: var(--espacio-3) 0 0; background: var(--marca-clara); color: var(--marca-oscura); }
+.aviso-alerta-en_parte { background: var(--amarillo-fondo); color: var(--amarillo-texto); }
+.aviso-alerta-no { background: var(--rojo-fondo); color: var(--rojo-texto); }

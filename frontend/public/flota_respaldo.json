@@ -8,6 +8,7 @@
       "condicion": "sierra"
     },
     "estado_mantenimiento": "sin_accion",
+    "servicio_actual": null,
     "costo_de_esperar": 63000,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -64,7 +65,8 @@
       "nombre": "Ruta 4",
       "condicion": "ciudad"
     },
-    "estado_mantenimiento": "sin_accion",
+    "estado_mantenimiento": "programada",
+    "servicio_actual": null,
     "costo_de_esperar": 63000,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -103,7 +105,8 @@
       "nombre": "Ruta 8",
       "condicion": "carretera"
     },
-    "estado_mantenimiento": "sin_accion",
+    "estado_mantenimiento": "programada",
+    "servicio_actual": null,
     "costo_de_esperar": 24000,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -155,7 +158,33 @@
       "nombre": "Ruta 2",
       "condicion": "ciudad"
     },
-    "estado_mantenimiento": "sin_accion",
+    "estado_mantenimiento": "en_taller",
+    "servicio_actual": {
+      "id": 1,
+      "unidad_id": "U-05",
+      "numero_empleado": "20511",
+      "codigo_confirmado": "P0520",
+      "alerta_correcta": "si",
+      "hallazgos": "Sensor de presión de aceite dañado, se cambió. Filtro de aceite saturado.",
+      "costos": [
+        {
+          "concepto": "Sensor de presión de aceite",
+          "monto": 2400
+        },
+        {
+          "concepto": "Filtro y aceite",
+          "monto": 3100
+        },
+        {
+          "concepto": "Mano de obra (2 h)",
+          "monto": 1200
+        }
+      ],
+      "costo_real": 6700,
+      "devuelto_en": null,
+      "comentario_devolucion": null,
+      "fecha": "2026-12-09T11:40:00-06:00"
+    },
     "costo_de_esperar": 150000,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -198,6 +227,7 @@
       "condicion": "carretera"
     },
     "estado_mantenimiento": "sin_accion",
+    "servicio_actual": null,
     "costo_de_esperar": 150000,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -242,6 +272,7 @@
     "tipo_unidad": "van",
     "ruta": null,
     "estado_mantenimiento": "sin_accion",
+    "servicio_actual": null,
     "costo_de_esperar": 52000,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -287,6 +318,7 @@
       "condicion": "sierra"
     },
     "estado_mantenimiento": "sin_accion",
+    "servicio_actual": null,
     "costo_de_esperar": 52000,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -326,6 +358,7 @@
       "condicion": "ciudad"
     },
     "estado_mantenimiento": "sin_accion",
+    "servicio_actual": null,
     "costo_de_esperar": 52000,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -363,6 +396,7 @@
       "condicion": "ciudad"
     },
     "estado_mantenimiento": "sin_accion",
+    "servicio_actual": null,
     "costo_de_esperar": null,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -394,6 +428,7 @@
       "condicion": "ciudad"
     },
     "estado_mantenimiento": "sin_accion",
+    "servicio_actual": null,
     "costo_de_esperar": null,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -425,6 +460,7 @@
       "condicion": "ciudad"
     },
     "estado_mantenimiento": "sin_accion",
+    "servicio_actual": null,
     "costo_de_esperar": null,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -456,6 +492,7 @@
       "condicion": "carga_pesada"
     },
     "estado_mantenimiento": "sin_accion",
+    "servicio_actual": null,
     "costo_de_esperar": null,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -487,6 +524,7 @@
       "condicion": "ciudad"
     },
     "estado_mantenimiento": "sin_accion",
+    "servicio_actual": null,
     "costo_de_esperar": null,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -518,6 +556,7 @@
       "condicion": "carretera"
     },
     "estado_mantenimiento": "sin_accion",
+    "servicio_actual": null,
     "costo_de_esperar": null,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -549,6 +588,7 @@
       "condicion": "ciudad"
     },
     "estado_mantenimiento": "sin_accion",
+    "servicio_actual": null,
     "costo_de_esperar": null,
     "evaluacion": {
       "version_reglas": "2.0",
@@ -580,6 +620,7 @@
       "condicion": "ciudad"
     },
     "estado_mantenimiento": "sin_accion",
+    "servicio_actual": null,
     "costo_de_esperar": null,
     "evaluacion": {
       "version_reglas": "2.0",

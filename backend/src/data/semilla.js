@@ -1,3 +1,5 @@
+import { hoyFlota } from '../utils/fechas.js';
+
 // Datos ficticios de la demo (RF-04). Única fuente: de aquí salen la base en memoria,
 // supabase/seed.sql (npm run seed) y frontend/public/flota_respaldo.json (npm run respaldo).
 // Las 8 primeras unidades de la tabla reproducen los wireframes y los casos de reglas 12.
@@ -133,6 +135,7 @@ export const UNIDADES = [
     fecha_ultimo_servicio: '2026-09-20',
     ruta_id: 'R-04',
     datos_extra: { fecha_cambio_balatas: '2026-08-15' },
+    estado_mantenimiento: 'programada',
   }),
   // T-07: rojo por suma de señales
   base({
@@ -146,6 +149,7 @@ export const UNIDADES = [
     fecha_ultimo_servicio: '2026-06-11',
     ruta_id: 'R-08',
     datos_extra: { presion_llantas: '95 psi', profundidad_dibujo: '5 mm' },
+    estado_mantenimiento: 'programada',
   }),
   // T-08: amarillo normal
   base({
@@ -159,6 +163,8 @@ export const UNIDADES = [
     fecha_ultimo_servicio: '2026-05-04',
     ruta_id: 'R-02',
     datos_extra: { nivel_aceite: 'normal', temperatura_operacion: 'normal' },
+    // En taller desde las 8:00 y con el resultado ya enviado: lista para que coordinación la libere.
+    estado_mantenimiento: 'en_taller',
   }),
   // T-06: piso por servicio vencido y confianza baja
   base({
@@ -349,5 +355,65 @@ export const REPORTES = [
     datos_extraidos: { sistema: 'llantas', sintoma: 'se va de lado' },
     conversacion: [],
     fecha: '2026-12-08T18:10:00-06:00',
+  },
+];
+
+// Agenda del taller de hoy (reglas 13.4). `fecha_programada` es hoy para que la demo no envejezca;
+// supabase/seed.sql usa la fecha del día en que se corre.
+const HOY = hoyFlota();
+export const AGENDA = [
+  {
+    id: 1,
+    unidad_id: 'U-05',
+    fecha_programada: HOY,
+    bahia: '2',
+    hora_inicio: '08:00',
+    duracion_horas: 4,
+    indicaciones: 'Revisar código P0520 del sensor de presión de aceite.',
+    estado: 'programada',
+    programado_por: '10032',
+  },
+  {
+    id: 2,
+    unidad_id: 'U-03',
+    fecha_programada: HOY,
+    bahia: '1',
+    hora_inicio: '12:30',
+    duracion_horas: 3,
+    indicaciones: 'Olor a quemado al frenar. Revisar balatas y temperatura de discos.',
+    estado: 'programada',
+    programado_por: '10032',
+  },
+  {
+    id: 3,
+    unidad_id: 'U-11',
+    fecha_programada: HOY,
+    bahia: '3',
+    hora_inicio: '16:00',
+    duracion_horas: 2,
+    indicaciones: 'Código C0750 y se va de lado. Revisar presión y alineación.',
+    estado: 'programada',
+    programado_por: '10032',
+  },
+];
+
+// Resultado del taller ya enviado para U-05 (RF-36): coordinación lo revisa y libera la unidad.
+export const SERVICIOS = [
+  {
+    id: 1,
+    unidad_id: 'U-05',
+    numero_empleado: '20511',
+    codigo_confirmado: 'P0520',
+    alerta_correcta: 'si',
+    hallazgos: 'Sensor de presión de aceite dañado, se cambió. Filtro de aceite saturado.',
+    costos: [
+      { concepto: 'Sensor de presión de aceite', monto: 2400 },
+      { concepto: 'Filtro y aceite', monto: 3100 },
+      { concepto: 'Mano de obra (2 h)', monto: 1200 },
+    ],
+    costo_real: 6700,
+    devuelto_en: null,
+    comentario_devolucion: null,
+    fecha: `${HOY}T11:40:00-06:00`,
   },
 ];

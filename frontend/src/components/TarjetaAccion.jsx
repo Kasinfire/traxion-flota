@@ -3,8 +3,8 @@ import { Boton, Tarjeta } from './base';
 import { CONDICION_RUTA, ESTADO_MANTENIMIENTO, nombreRuta } from '../lib/textos.js';
 
 // Reasignar ruta (RF-24, reglas 13.2) y estado de seguimiento (RF-30).
-// Nada se aplica sin que coordinación confirme con un botón.
-export default function TarjetaAccion({ unidad, onReasignar, onEstado }) {
+// Nada se aplica sin que coordinación confirme con un botón. Programar y liberar abren su ventana.
+export default function TarjetaAccion({ unidad, onReasignar, onEstado, onLiberar }) {
   const r = unidad.reasignacion;
   const [elegida, setElegida] = useState(r.sugerida);
   const [ocupado, setOcupado] = useState(false);
@@ -86,15 +86,24 @@ export default function TarjetaAccion({ unidad, onReasignar, onEstado }) {
         </fieldset>
       )}
 
-      <div className="fila-acciones">
-        <span className="texto-suave">Cambiar el estado no borra la alerta.</span>
-        <span style={{ display: 'flex', gap: 'var(--espacio-2)' }}>
-          {['sin_accion', 'pendiente'].includes(estado) && unidad.evaluacion.nivel !== 'verde' && (
-            <Boton disabled={ocupado} onClick={() => ejecutar(() => onEstado('programada'))}>
-              Programar taller
+      {unidad.devolucion && (
+        <p className="aviso-nota">
+          Regresaste el resultado al taller: “{unidad.devolucion.comentario}”. Espera el nuevo
+          resultado.
+        </p>
+      )}
+      {/* Programar y "Revisar y liberar" van arriba, en el encabezado de la unidad. */}
+      {estado === 'programada' && (
+        <div className="fila-acciones">
+          <span className="texto-suave">Cambiar el estado no borra la alerta.</span>
+          <span style={{ display: 'flex', gap: 'var(--espacio-2)', flexWrap: 'wrap' }}>
+            <Boton
+              variante="secundario"
+              disabled={ocupado}
+              onClick={() => ejecutar(() => onEstado('pendiente'))}
+            >
+              Quitar de la agenda
             </Boton>
-          )}
-          {estado === 'programada' && (
             <Boton
               variante="oscuro"
               disabled={ocupado}
@@ -102,9 +111,20 @@ export default function TarjetaAccion({ unidad, onReasignar, onEstado }) {
             >
               Marcar en taller
             </Boton>
-          )}
-        </span>
-      </div>
+          </span>
+        </div>
+      )}
+      {estado === 'en_taller' && !unidad.servicio_actual && (
+        <div className="fila-acciones">
+          <span className="texto-suave">El taller todavía no envía su resultado.</span>
+          <Boton variante="secundario" disabled={ocupado} onClick={onLiberar}>
+            Liberar sin resultado
+          </Boton>
+        </div>
+      )}
+      {estado === 'liberada' && (
+        <p className="nota">Liberada después del taller. Si vuelve a fallar, MILLA la reevalúa.</p>
+      )}
       {error && <p className="campo-error">{error}</p>}
     </Tarjeta>
   );

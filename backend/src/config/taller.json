@@ -1,0 +1,17 @@
+{
+  "_nota": "Bahías y horario del taller para la agenda (reglas 13.4). Valores de la demo, el equipo los ajusta.",
+  "horario": { "inicio": 8, "fin": 18 },
+  "bahias": [
+    { "id": "1", "nombre": "Bahía 1", "especialidad": "frenos" },
+    { "id": "2", "nombre": "Bahía 2", "especialidad": "motor" },
+    { "id": "3", "nombre": "Bahía 3", "especialidad": "llantas" }
+  ],
+  "duracion_horas": {
+    "frenos": 3,
+    "motor": 4,
+    "direccion": 3,
+    "llantas": 2,
+    "electrico": 2,
+    "general": 3
+  }
+}

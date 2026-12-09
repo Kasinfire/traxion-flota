@@ -3,13 +3,24 @@ import costos from '../config/costos.json' with { type: 'json' };
 import { datos } from '../data/index.js';
 import { desgloseCosto } from '../rules/costos.js';
 import { candidatasReasignacion } from '../rules/reasignacion.js';
-import { validarUnidad } from '../rules/validacion.js';
+import { DATOS_EXTRA } from '../rules/config.js';
+import { buscarCodigo, validarUnidad } from '../rules/validacion.js';
 import { ErrorApp } from '../utils/errores.js';
+import { hoyFlota } from '../utils/fechas.js';
+import { cerrarCita, citaAbierta, sugerencia } from './agenda.service.js';
+import { servicioActual } from './taller.service.js';
 import { evaluacionActual, evaluarFlota, evaluarTodas } from './evaluaciones.service.js';
 
+// `estado` acepta uno o varios separados por coma, por ejemplo 'programada,en_taller' para el taller.
 export async function listarFlota({ estado } = {}) {
   const flota = evaluarFlota(await datos.listarUnidades(), await datos.catalogos());
-  return estado ? flota.filter((u) => u.estado_mantenimiento === estado) : flota;
+  if (!estado) return flota;
+  const estados = String(estado).split(',');
+  return flota.filter((u) => estados.includes(u.estado_mantenimiento));
+}
+
+export async function buscarUnidad(id) {
+  return buscar(id);
 }
 
 async function buscar(id) {
@@ -31,13 +42,37 @@ export async function reasignacionDe(unidad, evaluacion) {
   );
 }
 
+// Nombre del técnico que envió el resultado, para que coordinación sepa con quién confirmarlo.
+async function conTecnico(servicio) {
+  if (!servicio?.numero_empleado) return servicio;
+  const empleado = await datos.buscarEmpleado(servicio.numero_empleado);
+  return { ...servicio, tecnico: empleado?.nombre ?? null };
+}
+
+// Si coordinación regresó el último resultado al taller, el técnico ve por qué (reglas 13.3).
+function devolucionDe(unidad) {
+  const s = unidad.ultimo_servicio;
+  if (!s?.devuelto_en || !['programada', 'en_taller'].includes(unidad.estado_mantenimiento))
+    return null;
+  return { comentario: s.comentario_devolucion, fecha: s.devuelto_en };
+}
+
 // Detalle para la vista de unidad y para la herramienta obtener_unidad del agente.
 export async function obtenerDetalle(id) {
   const unidad = await buscar(id);
   const evaluacion = await evaluacionActual(unidad);
   const { codigos_falla, rutas } = await datos.catalogos();
+  const cita = await citaAbierta(id);
+  const enOrden = ['programada', 'en_taller'].includes(unidad.estado_mantenimiento);
   return {
     ...unidad,
+    servicio_actual: await conTecnico(servicioActual(unidad)),
+    devolucion: devolucionDe(unidad),
+    cita: enOrden ? cita : null,
+    sugerencia_taller:
+      !enOrden && evaluacion.nivel !== 'verde'
+        ? await sugerencia(evaluacion.sistema_principal)
+        : null,
     evaluacion,
     costo: desgloseCosto(evaluacion, costos),
     reasignacion: await reasignacionDe(unidad, evaluacion),
@@ -68,7 +103,32 @@ export async function actualizarDatos(id, entrada = {}) {
     if (campo in entrada) cambios[campo] = entrada[campo] || null;
   }
 
-  const { rutas } = await datos.catalogos();
+  // Datos extra por sistema (reglas 5.2). Vacío es "todavía no se sabe" y se guarda como null.
+  if (entrada.datos_extra && typeof entrada.datos_extra === 'object') {
+    const permitidos = Object.values(DATOS_EXTRA).flat();
+    const extra = { ...(unidad.datos_extra ?? {}) };
+    for (const [campo, v] of Object.entries(entrada.datos_extra)) {
+      if (!permitidos.includes(campo))
+        throw new ErrorApp(400, `"${campo}" no es un dato de la unidad.`);
+      extra[campo] = typeof v === 'string' && v.trim() ? v.trim() : null;
+    }
+    cambios.datos_extra = extra;
+  }
+
+  const catalogos = await datos.catalogos();
+  // Código exacto de la falla: entra al catálogo de la unidad como código activo.
+  let codigo = null;
+  if (typeof entrada.codigo === 'string' && entrada.codigo.trim()) {
+    codigo = buscarCodigo(entrada.codigo, catalogos);
+    if (!codigo) {
+      throw new ErrorApp(
+        400,
+        `No encontramos el código ${entrada.codigo.trim().toUpperCase()} en el catálogo.`,
+      );
+    }
+  }
+
+  const { rutas } = catalogos;
   if (cambios.ruta_id && !rutas.some((r) => r.id === cambios.ruta_id)) {
     throw new ErrorApp(400, 'Esa ruta no existe.');
   }
@@ -76,7 +136,8 @@ export async function actualizarDatos(id, entrada = {}) {
     'ruta_id' in cambios ? (rutas.find((r) => r.id === cambios.ruta_id) ?? null) : unidad.ruta;
   validarUnidad({ ...unidad, ...cambios, ruta });
 
-  await datos.actualizarUnidad(id, cambios);
+  if (Object.keys(cambios).length) await datos.actualizarUnidad(id, cambios);
+  if (codigo) await datos.agregarCodigo(id, codigo.codigo, hoyFlota());
   return obtenerDetalle(id);
 }
 
@@ -85,10 +146,52 @@ export async function actualizarDatos(id, entrada = {}) {
 const ESTADOS = ['sin_accion', 'pendiente', 'programada', 'en_taller'];
 
 export async function cambiarEstado(id, estado) {
-  await buscar(id);
   if (!ESTADOS.includes(estado)) {
     throw new ErrorApp(400, `El estado "${estado}" no es válido. Usa: ${ESTADOS.join(', ')}.`);
   }
+  const unidad = await buscar(id);
+  if (estado === 'en_taller' && unidad.estado_mantenimiento !== 'programada') {
+    throw new ErrorApp(409, `Programa ${id} en el taller antes de marcarla en taller.`);
+  }
+  // Quitar la orden (volver a sin acción o pendiente) libera su lugar en la agenda.
+  if (['sin_accion', 'pendiente'].includes(estado)) await cerrarCita(id, 'cancelada');
   await datos.actualizarUnidad(id, { estado_mantenimiento: estado });
+  return obtenerDetalle(id);
+}
+
+// Liberar (reglas 13.3): coordinación confirma el servicio. La unidad queda con km_desde_servicio en 0,
+// el servicio de hoy, sus códigos inactivos y una evaluación nueva. El reporte anterior deja de pesar.
+export async function liberar(id) {
+  const unidad = await buscar(id);
+  if (unidad.estado_mantenimiento !== 'en_taller') {
+    throw new ErrorApp(
+      409,
+      `${id} no está en taller. Solo se libera una unidad que pasó por el taller.`,
+    );
+  }
+  await datos.desactivarCodigos(id);
+  await datos.actualizarUnidad(id, {
+    km_desde_servicio: 0,
+    fecha_ultimo_servicio: hoyFlota(),
+    fecha_lectura_codigos: hoyFlota(),
+    estado_mantenimiento: 'liberada',
+  });
+  await cerrarCita(id, 'terminada');
+  return obtenerDetalle(id);
+}
+
+// Regresar al taller (reglas 13.3): el resultado no le cuadra a coordinación. El técnico lo ve con
+// el comentario y puede enviar uno nuevo.
+export async function regresarAlTaller(id, comentario) {
+  const unidad = await buscar(id);
+  const servicio = servicioActual(unidad);
+  if (!servicio) throw new ErrorApp(409, `${id} no tiene un resultado del taller por revisar.`);
+  const texto = typeof comentario === 'string' ? comentario.trim() : '';
+  if (!texto) throw new ErrorApp(400, 'Escribe qué falta para que el taller lo revise.');
+  await datos.actualizarServicio(servicio.id, {
+    devuelto_en: new Date().toISOString(),
+    comentario_devolucion: texto,
+  });
+  await datos.actualizarUnidad(id, { estado_mantenimiento: 'en_taller' });
   return obtenerDetalle(id);
 }
