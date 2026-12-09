@@ -101,3 +101,67 @@
 .modal .campo textarea, .campo textarea { font: inherit; font-size: var(--texto-md); color: var(--tinta); background: var(--superficie-suave); border: 1px solid var(--borde); border-radius: var(--radio-md); padding: var(--espacio-3); resize: vertical; }
 .campo-largo { margin-top: var(--espacio-4); }
 .entrada { font: inherit; font-size: var(--texto-md); color: var(--tinta); background: var(--superficie); border: 1px solid var(--borde); border-radius: 10px; height: var(--toque); padding: 0 var(--espacio-3); min-width: 0; width: 100%; }
+
+/* ==========================================
+   IDENTIDAD VISUAL COMPARTIDA DE MILLA
+   ========================================== */
+
+.layout-marca {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  flex: 0 0 auto;
+}
+
+.layout-marca .layout-logo {
+  min-width: 0;
+  width: auto;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.layout-marca .inicio-eslogan,
+.layout-marca .layout-eslogan {
+  display: inline-flex;
+  align-items: center;
+
+  margin: 0;
+  padding: 0 0 0 14px;
+
+  border: 0;
+  border-left: 1px solid var(--marca);
+
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+
+  color: var(--marca);
+  white-space: nowrap;
+}
+
+/* Pantallas pequeñas */
+
+@media (max-width: 900px) {
+  .layout-marca {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .layout-marca .inicio-eslogan,
+  .layout-marca .layout-eslogan {
+    padding-left: 0;
+    border-left: none;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 600px) {
+  .layout-marca .inicio-eslogan,
+  .layout-marca .layout-eslogan {
+    white-space: normal;
+    font-size: 10px;
+  }
+}

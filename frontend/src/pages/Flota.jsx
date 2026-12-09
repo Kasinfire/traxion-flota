@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Boton, Tarjeta } from '../components/base';
 import Aviso from '../components/Aviso.jsx';
 import AvisoServidor from '../components/AvisoServidor.jsx';
-import Indicadores, { CostoFlota } from '../components/Indicadores.jsx';
+import Indicadores from '../components/Indicadores.jsx';
 import LayoutCoordinacion from '../components/LayoutCoordinacion.jsx';
 import TablaFlota from '../components/TablaFlota.jsx';
 import FaltanDatos from '../components/flota/FaltanDatos.jsx';
@@ -12,7 +11,6 @@ import TallerHoy from '../components/flota/TallerHoy.jsx';
 import CapturarDato from '../components/modales/CapturarDato.jsx';
 import useSesion from '../hooks/useSesion.js';
 import useUnidades from '../hooks/useUnidades.js';
-import { requiereAtencion } from '../lib/flota.js';
 import { NIVEL_NOMBRE } from '../lib/niveles.js';
 import { api } from '../services/api.js';
 import '../styles/flota.css';
@@ -39,8 +37,6 @@ export default function Flota() {
   const [elegida, setElegida] = useState(null);
   const [capturar, setCapturar] = useState(null);
   const [aviso, setAviso] = useState(null);
-  const [buscar, setBuscar] = useState('');
-  const navigate = useNavigate();
 
   const cargarAgenda = useCallback(() => {
     api
@@ -83,6 +79,7 @@ export default function Flota() {
             {saludo()}
             {sesion?.nombre ? `, ${sesion.nombre.split(' ')[0]}` : ''}
           </h1>
+
           <p className="texto-suave">
             {hoy()}.{' '}
             {flota
@@ -92,59 +89,31 @@ export default function Flota() {
               : 'Cargando la flota…'}
           </p>
         </div>
-        <form
-          className="buscar"
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            // "7", "u7", "U-07": todas llevan a U-07.
-            const numero = buscar.replace(/\D/g, '');
-            const encontrada =
-              numero && flota?.find((u) => u.id === `U-${numero.padStart(2, '0')}`);
-            if (encontrada) navigate(`/unidades/${encontrada.id}`);
-          }}
-        >
-          <label htmlFor="buscar-unidad" className="solo-lector">
-            Ir a una unidad
-          </label>
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" />
-          </svg>
-          <input
-            id="buscar-unidad"
-            placeholder="Ir a unidad, ej. U-07"
-            value={buscar}
-            onChange={(e) => setBuscar(e.target.value)}
-            list="lista-unidades"
-          />
-          <datalist id="lista-unidades">
-            {flota?.map((u) => (
-              <option key={u.id} value={u.id} />
-            ))}
-          </datalist>
-        </form>
       </header>
 
+      
       {flota && (
         <div className="bento">
-          <CostoFlota flota={flota.filter(requiereAtencion)} />
           <Indicadores flota={flota} />
-          <PanelUnidad unidad={seleccionada} />
-          <TablaFlota flota={flota} seleccionada={seleccionada?.id} onSeleccionar={setElegida} />
+
           <TallerHoy agenda={agenda} flota={flota} />
-          <FaltanDatos flota={flota} onCapturar={setCapturar} soloLectura={respaldo} />
+
+          <FaltanDatos
+            flota={flota}
+            onCapturar={setCapturar}
+            soloLectura={respaldo}
+          />
+
+          <TablaFlota
+            flota={flota}
+            seleccionada={seleccionada?.id}
+            onSeleccionar={setElegida}
+          />
+
+          <PanelUnidad unidad={seleccionada} />
         </div>
       )}
+
 
       {capturar && (
         <CapturarDato
