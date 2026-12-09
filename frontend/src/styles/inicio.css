@@ -75,15 +75,17 @@
   padding: var(--espacio-1) var(--espacio-3);
   min-height: var(--toque);
 }
-.inicio-acceso.operador {
+.inicio-accesos .inicio-acceso.operador {
   background: var(--marca-clara);
   color: var(--marca-oscura);
 }
-.inicio-acceso.coordinacion {
+
+.inicio-accesos .inicio-acceso.coordinacion {
   background: var(--violeta-fondo);
   color: var(--violeta-texto);
 }
-.inicio-acceso.taller {
+
+.inicio-accesos .inicio-acceso.taller {
   background: var(--amarillo-fondo);
   color: var(--amarillo-texto);
 }
