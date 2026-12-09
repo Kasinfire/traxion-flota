@@ -45,6 +45,10 @@ export const supabaseDatos = {
     );
     return e ?? null;
   },
+  actualizarUnidad: async (id, cambios) => {
+    await consulta(supabase.from('unidades').update(cambios).eq('id', id));
+    return supabaseDatos.obtenerUnidad(id);
+  },
   guardarReporte: async (reporte) => {
     const [r] = await consulta(supabase.from('reportes').insert(reporte).select());
     return r;

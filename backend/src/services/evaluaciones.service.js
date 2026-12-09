@@ -3,12 +3,8 @@
 import costos from '../config/costos.json' with { type: 'json' };
 import { datos } from '../data/index.js';
 import { costoDeEsperar } from '../rules/costos.js';
-import { compararPrioridad, evaluarUnidad } from '../rules/riesgo.js';
+import { compararPrioridad, evaluarUnidad, reporteGuardado } from '../rules/riesgo.js';
 import { ErrorApp } from '../utils/errores.js';
-
-// Un reporte guardado tiene el texto aparte; el motor lo recibe junto con los datos extraídos.
-const aReporte = (r) =>
-  r ? { texto_original: r.texto_original ?? null, ...(r.datos_extraidos ?? {}) } : null;
 
 // Forma de cada unidad en GET /api/unidades (REQUERIMIENTOS 2.3).
 function resumen(unidad, evaluacion) {
@@ -24,15 +20,22 @@ function resumen(unidad, evaluacion) {
   };
 }
 
-// Evalúa cada unidad con su último reporte y la ordena por prioridad (reglas 10.1).
+// Cada unidad completa con su evaluación actual (último reporte), en el orden en que llegan.
+export const evaluarTodas = (unidades, catalogos, hoy = new Date()) =>
+  unidades.map((unidad) => ({
+    unidad,
+    evaluacion: evaluarUnidad(unidad, reporteGuardado(unidad.ultimo_reporte), catalogos, hoy),
+  }));
+
+// Resumen de cada unidad ordenado por prioridad (reglas 10.1).
 export function evaluarFlota(unidades, catalogos, hoy = new Date()) {
-  return unidades
-    .map((u) => resumen(u, evaluarUnidad(u, aReporte(u.ultimo_reporte), catalogos, hoy)))
+  return evaluarTodas(unidades, catalogos, hoy)
+    .map(({ unidad, evaluacion }) => resumen(unidad, evaluacion))
     .sort((a, b) => compararPrioridad(a.evaluacion, b.evaluacion));
 }
 
 export async function evaluacionActual(unidad) {
-  return evaluarUnidad(unidad, aReporte(unidad.ultimo_reporte), await datos.catalogos());
+  return evaluarUnidad(unidad, reporteGuardado(unidad.ultimo_reporte), await datos.catalogos());
 }
 
 // Un reporte nuevo (chat o botones): valida, corre el motor y guarda reporte y evaluación.
