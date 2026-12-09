@@ -1,0 +1,1 @@
+-- Tablas, relaciones y RLS (REQUERIMIENTOS 6, RNF-05). RLS activado sin políticas públicas.
