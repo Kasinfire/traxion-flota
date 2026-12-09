@@ -1,0 +1,17 @@
+# Dependencias y builds
+node_modules/
+dist/
+build/
+coverage/
+
+# Llaves y variables de entorno (solo se sube .env.example)
+.env
+.env.*
+!.env.example
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
