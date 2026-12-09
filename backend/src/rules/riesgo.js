@@ -337,6 +337,10 @@ export function evaluarUnidad(unidad, reporte = null, catalogos = {}, hoy = new 
   };
 }
 
+// Un reporte guardado tiene el texto aparte; el motor lo recibe junto con los datos extraídos.
+export const reporteGuardado = (r) =>
+  r ? { texto_original: r.texto_original ?? null, ...(r.datos_extraidos ?? {}) } : null;
+
 // Reglas 10.1: seguridad primero, luego nivel, puntaje y confianza baja antes que alta.
 const ORDEN_CONFIANZA = { baja: 0, media: 1, alta: 2 };
 export function compararPrioridad(a, b) {
