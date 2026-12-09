@@ -8,6 +8,12 @@ export default function Layout({ usuario, children, pie, pantallaCompleta = fals
         MILLA
       </Link>
 
+      {pantallaCompleta && (
+        <span className="inicio-eslogan">
+          Anticipa. Opera. Avanza.
+        </span>
+      )}
+
       <span style={{ flex: 1 }} />
       {usuario}
     </nav>
