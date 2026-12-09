@@ -1,0 +1,31 @@
+/* Pantalla Reportar (chat del operador). Solo usa tokens de tokens.css. */
+.reportar-titulo { margin: 0; font-size: var(--texto-lg); font-weight: 300; letter-spacing: -0.01em; }
+.reportar-columnas { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 2.4fr) minmax(220px, 1fr); gap: var(--espacio-4); align-items: start; }
+@media (max-width: 960px) { .reportar-columnas { grid-template-columns: minmax(0, 1fr); } }
+
+/* Columna izquierda: la unidad y el aviso de seguridad */
+.reportar-lateral { display: flex; flex-direction: column; gap: var(--espacio-3); }
+.unidad-resumen { display: flex; justify-content: space-between; align-items: baseline; gap: var(--espacio-2); }
+.unidad-resumen-id { font-size: var(--texto-lg); font-weight: 400; }
+.unidad-resumen-ruta { margin: var(--espacio-1) 0 0; color: var(--marca-oscura); font-size: var(--texto-sm); }
+.reportar-aviso { display: flex; gap: var(--espacio-2); align-items: flex-start; color: var(--tinta-media); font-size: var(--texto-sm); }
+.reportar-aviso svg { flex: none; margin-top: 2px; color: var(--tinta-suave); }
+.reportar-aviso p { margin: 0; }
+
+/* Chat */
+.chat-tarjeta { background: var(--superficie-suave); }
+.chat { display: flex; flex-direction: column; gap: var(--espacio-4); min-height: 420px; }
+.chat-mensajes { flex: 1; display: flex; flex-direction: column; gap: var(--espacio-3); min-height: 260px; max-height: 55vh; overflow-y: auto; }
+.burbuja { margin: 0; max-width: 85%; padding: var(--espacio-3) var(--espacio-4); border-radius: var(--radio-md); line-height: 1.4; overflow-wrap: anywhere; }
+.burbuja-asistente { align-self: flex-start; background: var(--superficie); color: var(--tinta); }
+.burbuja-usuario { align-self: flex-end; background: var(--tinta); color: var(--texto-invertido); }
+.burbuja-espera { color: var(--tinta-suave); }
+.chat-error { margin: 0; color: var(--rojo-texto); font-size: var(--texto-sm); }
+.chat-pie { display: flex; flex-direction: column; gap: var(--espacio-3); }
+.chat-form { display: flex; gap: var(--espacio-2); align-items: center; background: var(--superficie); border-radius: var(--radio-pildora); padding: var(--espacio-1) var(--espacio-1) var(--espacio-1) var(--espacio-4); }
+.chat-form .entrada { border: 0; background: none; height: var(--toque); padding: 0; flex: 1; }
+.chat-form .entrada:focus-visible { outline: none; }
+.chat-form:focus-within { outline: 2px solid var(--marca); outline-offset: 2px; }
+.boton-enviar { width: var(--toque); padding: 0; flex: none; }
+.respuestas-rapidas { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--espacio-2); }
+.respuesta-rapida, .tarjeta .respuesta-rapida { background: var(--superficie); border: 1px solid var(--borde); }
