@@ -1,10 +1,183 @@
-import { Layout, Tarjeta } from '../components/base';
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { Boton, Layout, Tarjeta } from '../components/base';
+import Chat from '../components/Chat.jsx';
+import MenuUsuario from '../components/MenuUsuario.jsx';
+import useSesion from '../hooks/useSesion.js';
+import { CONDICION_RUTA, NOMBRE_DATO, NOMBRE_SISTEMA, TIPO_UNIDAD } from '../lib/textos.js';
+import { api } from '../services/api.js';
+import '../styles/unidad.css';
+import '../styles/reportar.css';
 
-// Pendiente: chat del operador, captura con botones y Mis reportes. Guía: docs/tareas/ivy.md.
+// Chat del operador (RF-05 a RF-09). La página no sabe si api.agente responde de verdad o es
+// simulado. El backend no guarda nada entre turnos: se manda siempre el historial completo.
+const AVISO = 'Haz el reporte con la unidad detenida en un lugar seguro o al terminar tu turno.';
+// Siempre arranca preguntando si el operador está en ruta.
+const SALUDO = {
+  rol: 'asistente',
+  texto: 'Hola. Para empezar, ¿estás en ruta en este momento?',
+  opciones: ['Sí, estoy en ruta', 'No, estoy en patio o taller'],
+};
+const ETIQUETA_DATO = {
+  ...NOMBRE_DATO,
+  en_ruta: 'En ruta',
+  categoria: 'Reporte sobre',
+  senal_peligro: 'Señal de peligro',
+  sintoma: 'Síntoma',
+  falla_en_tablero: 'Falla en tablero',
+  codigo: 'Código de falla',
+  visibilidad_tapada: 'Te tapa la vista',
+  fecha_cambio_balatas: 'Balatas',
+};
+// `sistema` es para el motor de reglas; coordinación ve `categoria` (Reporte sobre).
+const OCULTOS = ['sistema'];
+
+// null es "No sé" (nunca 0). Se muestra como "No sabe".
+const valorDato = (clave, valor) => {
+  if (valor === null) return 'No sabe';
+  if (typeof valor === 'boolean') return valor ? 'Sí' : 'No';
+  return clave === 'sistema' ? (NOMBRE_SISTEMA[valor] ?? valor) : String(valor);
+};
+const formatoFecha = (f) => f.toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+
 export default function Reportar() {
+  const { unidadId } = useParams();
+  const { sesion } = useSesion();
+  const [fecha, setFecha] = useState(() => new Date());
+  const [unidad, setUnidad] = useState(null);
+  const [mensajes, setMensajes] = useState([SALUDO]);
+  const [datos, setDatos] = useState({});
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState(null);
+  const [terminado, setTerminado] = useState(false);
+
+  // Los datos de la unidad solo adornan la pantalla: si no llegan, el chat funciona igual.
+  useEffect(() => {
+    api
+      .unidad(unidadId)
+      .then(setUnidad)
+      .catch(() => setUnidad(null));
+  }, [unidadId]);
+
+  const enviar = async (texto) => {
+    const nuevos = [...mensajes, { rol: 'usuario', texto }];
+    // La fecha del reporte es la del momento en que el operador manda su primer mensaje.
+    if (nuevos.filter((m) => m.rol === 'usuario').length === 1) setFecha(new Date());
+    setMensajes(nuevos);
+    setCargando(true);
+    setError(null);
+    try {
+      const respuesta = await api.agente({
+        unidad_id: unidadId,
+        mensajes: nuevos.map(({ rol, texto: t }) => ({ rol, texto: t })),
+        datos_extraidos: datos,
+      });
+      setMensajes([
+        ...nuevos,
+        { rol: 'asistente', texto: respuesta.mensaje, opciones: respuesta.opciones ?? [] },
+      ]);
+      setDatos(respuesta.datos_extraidos ?? datos);
+      setTerminado(respuesta.tipo === 'resultado');
+    } catch (err) {
+      // Se quita el mensaje que no llegó para que el historial siga siendo el real.
+      setMensajes(mensajes);
+      setError(err.message);
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  const reiniciar = () => {
+    setMensajes([SALUDO]);
+    setDatos({});
+    setError(null);
+    setTerminado(false);
+    setFecha(new Date());
+  };
+
+  const ruta = unidad?.ruta;
+  const filas = Object.entries(datos).filter(([clave]) => !OCULTOS.includes(clave));
+
   return (
-    <Layout>
-      <Tarjeta titulo="Reportar">En construcción.</Tarjeta>
+    <Layout
+      usuario={
+        sesion ? (
+          <MenuUsuario />
+        ) : (
+          <Boton variante="secundario" a="/">
+            Iniciar sesión
+          </Boton>
+        )
+      }
+    >
+      <header>
+        <h1 className="reportar-titulo">Reportar</h1>
+        <div className="texto-suave">
+          {unidadId}
+          {ruta ? `, ${ruta.nombre}` : ''}
+        </div>
+      </header>
+      <div className="reportar-columnas">
+        <div className="reportar-lateral">
+          <Tarjeta>
+            <div className="unidad-resumen">
+              <span className="unidad-resumen-id">{unidadId}</span>
+              {unidad && <span className="texto-suave">{TIPO_UNIDAD[unidad.tipo_unidad]}</span>}
+            </div>
+            {ruta && (
+              <p className="unidad-resumen-ruta">
+                {ruta.nombre}, {CONDICION_RUTA[ruta.condicion] ?? ruta.condicion}
+              </p>
+            )}
+            <p className="nota">Lo que escribas le llega a coordinación.</p>
+          </Tarjeta>
+          <Tarjeta className="reportar-aviso">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5M12 8h.01" />
+            </svg>
+            <p>{AVISO}</p>
+          </Tarjeta>
+        </div>
+        <Tarjeta className="chat-tarjeta" aria-label="Conversación con el asistente">
+          <Chat
+            mensajes={mensajes}
+            cargando={cargando}
+            error={error}
+            terminado={terminado}
+            onEnviar={enviar}
+            onReiniciar={reiniciar}
+          />
+        </Tarjeta>
+        <Tarjeta titulo="Lo que recibe coordinación">
+          <dl className="lista-pares">
+            <div>
+              <dt>Operador</dt>
+              <dd>{sesion?.nombre ?? 'Sin iniciar sesión'}</dd>
+            </div>
+            <div>
+              <dt>Fecha y hora</dt>
+              <dd>{formatoFecha(fecha)}</dd>
+            </div>
+            {filas.map(([clave, valor]) => (
+              <div key={clave}>
+                <dt>{ETIQUETA_DATO[clave] ?? clave}</dt>
+                <dd>{valorDato(clave, valor)}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="nota">Si algo no es correcto, dile al asistente y lo corrige.</p>
+        </Tarjeta>
+      </div>
     </Layout>
   );
 }
