@@ -45,6 +45,7 @@
         }
       ],
       "factor_principal": "S-03",
+      "sistema_principal": "frenos",
       "faltantes": [
         "codigo_exacto",
         "fecha_cambio_balatas"
@@ -69,7 +70,7 @@
       "version_reglas": "2.0",
       "unidad_id": "U-03",
       "puntaje_base": 20,
-      "multiplicador": 1.0,
+      "multiplicador": 1,
       "puntaje": 20,
       "nivel_por_puntaje": "verde",
       "nivel": "rojo",
@@ -88,6 +89,7 @@
         }
       ],
       "factor_principal": "S-02",
+      "sistema_principal": "frenos",
       "faltantes": [],
       "confianza": "alta",
       "supuestos": []
@@ -139,6 +141,7 @@
         }
       ],
       "factor_principal": "P-04",
+      "sistema_principal": "llantas",
       "faltantes": [],
       "confianza": "alta",
       "supuestos": []
@@ -158,7 +161,7 @@
       "version_reglas": "2.0",
       "unidad_id": "U-05",
       "puntaje_base": 50,
-      "multiplicador": 1.0,
+      "multiplicador": 1,
       "puntaje": 50,
       "nivel_por_puntaje": "amarillo",
       "nivel": "amarillo",
@@ -180,6 +183,7 @@
         }
       ],
       "factor_principal": "P-04",
+      "sistema_principal": "motor",
       "faltantes": [],
       "confianza": "alta",
       "supuestos": []
@@ -224,6 +228,7 @@
         }
       ],
       "factor_principal": "P-04",
+      "sistema_principal": "motor",
       "faltantes": [
         "nivel_aceite",
         "temperatura_operacion"
@@ -261,6 +266,7 @@
         }
       ],
       "factor_principal": "P-03",
+      "sistema_principal": null,
       "faltantes": [
         "km_desde_servicio",
         "condicion_ruta"
@@ -305,6 +311,7 @@
         }
       ],
       "factor_principal": "P-03",
+      "sistema_principal": null,
       "faltantes": [],
       "confianza": "alta",
       "supuestos": []
@@ -324,7 +331,7 @@
       "version_reglas": "2.0",
       "unidad_id": "U-02",
       "puntaje_base": 0,
-      "multiplicador": 1.0,
+      "multiplicador": 1,
       "puntaje": 0,
       "nivel_por_puntaje": "verde",
       "nivel": "amarillo",
@@ -337,12 +344,13 @@
       ],
       "factores": [],
       "factor_principal": null,
+      "sistema_principal": null,
       "faltantes": [
         "codigos_activos"
       ],
       "confianza": "baja",
       "supuestos": [
-        "Sin lectura de códigos: no se sabe si tiene fallas"
+        "Sin lectura de códigos, no se sabe si tiene fallas"
       ]
     }
   },
@@ -360,7 +368,7 @@
       "version_reglas": "2.0",
       "unidad_id": "U-12",
       "puntaje_base": 0,
-      "multiplicador": 1.0,
+      "multiplicador": 1,
       "puntaje": 0,
       "nivel_por_puntaje": "verde",
       "nivel": "verde",
@@ -371,6 +379,7 @@
       "reglas_piso_aplicadas": [],
       "factores": [],
       "factor_principal": null,
+      "sistema_principal": null,
       "faltantes": [],
       "confianza": "alta",
       "supuestos": []
@@ -390,7 +399,7 @@
       "version_reglas": "2.0",
       "unidad_id": "U-01",
       "puntaje_base": 0,
-      "multiplicador": 1.0,
+      "multiplicador": 1,
       "puntaje": 0,
       "nivel_por_puntaje": "verde",
       "nivel": "verde",
@@ -401,6 +410,193 @@
       "reglas_piso_aplicadas": [],
       "factores": [],
       "factor_principal": null,
+      "sistema_principal": null,
+      "faltantes": [],
+      "confianza": "alta",
+      "supuestos": []
+    }
+  },
+  {
+    "id": "U-04",
+    "tipo_unidad": "autobus",
+    "ruta": {
+      "id": "R-07",
+      "nombre": "Ruta 7",
+      "condicion": "ciudad"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": null,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-04",
+      "puntaje_base": 0,
+      "multiplicador": 1,
+      "puntaje": 0,
+      "nivel_por_puntaje": "verde",
+      "nivel": "verde",
+      "accion": "mantener",
+      "urgencia": "Siguiente servicio programado",
+      "urgencia_nivel": "baja",
+      "regla_seguridad": null,
+      "reglas_piso_aplicadas": [],
+      "factores": [],
+      "factor_principal": null,
+      "sistema_principal": null,
+      "faltantes": [],
+      "confianza": "alta",
+      "supuestos": []
+    }
+  },
+  {
+    "id": "U-06",
+    "tipo_unidad": "autobus",
+    "ruta": {
+      "id": "R-13",
+      "nombre": "Ruta 13",
+      "condicion": "carga_pesada"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": null,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-06",
+      "puntaje_base": 0,
+      "multiplicador": 1.3,
+      "puntaje": 0,
+      "nivel_por_puntaje": "verde",
+      "nivel": "verde",
+      "accion": "mantener",
+      "urgencia": "Siguiente servicio programado",
+      "urgencia_nivel": "baja",
+      "regla_seguridad": null,
+      "reglas_piso_aplicadas": [],
+      "factores": [],
+      "factor_principal": null,
+      "sistema_principal": null,
+      "faltantes": [],
+      "confianza": "alta",
+      "supuestos": []
+    }
+  },
+  {
+    "id": "U-08",
+    "tipo_unidad": "autobus",
+    "ruta": {
+      "id": "R-10",
+      "nombre": "Ruta 10",
+      "condicion": "ciudad"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": null,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-08",
+      "puntaje_base": 0,
+      "multiplicador": 1,
+      "puntaje": 0,
+      "nivel_por_puntaje": "verde",
+      "nivel": "verde",
+      "accion": "mantener",
+      "urgencia": "Siguiente servicio programado",
+      "urgencia_nivel": "baja",
+      "regla_seguridad": null,
+      "reglas_piso_aplicadas": [],
+      "factores": [],
+      "factor_principal": null,
+      "sistema_principal": null,
+      "faltantes": [],
+      "confianza": "alta",
+      "supuestos": []
+    }
+  },
+  {
+    "id": "U-10",
+    "tipo_unidad": "autobus",
+    "ruta": {
+      "id": "R-06",
+      "nombre": "Ruta 6",
+      "condicion": "carretera"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": null,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-10",
+      "puntaje_base": 0,
+      "multiplicador": 1.1,
+      "puntaje": 0,
+      "nivel_por_puntaje": "verde",
+      "nivel": "verde",
+      "accion": "mantener",
+      "urgencia": "Siguiente servicio programado",
+      "urgencia_nivel": "baja",
+      "regla_seguridad": null,
+      "reglas_piso_aplicadas": [],
+      "factores": [],
+      "factor_principal": null,
+      "sistema_principal": null,
+      "faltantes": [],
+      "confianza": "alta",
+      "supuestos": []
+    }
+  },
+  {
+    "id": "U-13",
+    "tipo_unidad": "van",
+    "ruta": {
+      "id": "R-11",
+      "nombre": "Ruta 11",
+      "condicion": "ciudad"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": null,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-13",
+      "puntaje_base": 0,
+      "multiplicador": 1,
+      "puntaje": 0,
+      "nivel_por_puntaje": "verde",
+      "nivel": "verde",
+      "accion": "mantener",
+      "urgencia": "Siguiente servicio programado",
+      "urgencia_nivel": "baja",
+      "regla_seguridad": null,
+      "reglas_piso_aplicadas": [],
+      "factores": [],
+      "factor_principal": null,
+      "sistema_principal": null,
+      "faltantes": [],
+      "confianza": "alta",
+      "supuestos": []
+    }
+  },
+  {
+    "id": "U-15",
+    "tipo_unidad": "autobus",
+    "ruta": {
+      "id": "R-14",
+      "nombre": "Ruta 14",
+      "condicion": "ciudad"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": null,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-15",
+      "puntaje_base": 0,
+      "multiplicador": 1,
+      "puntaje": 0,
+      "nivel_por_puntaje": "verde",
+      "nivel": "verde",
+      "accion": "mantener",
+      "urgencia": "Siguiente servicio programado",
+      "urgencia_nivel": "baja",
+      "regla_seguridad": null,
+      "reglas_piso_aplicadas": [],
+      "factores": [],
+      "factor_principal": null,
+      "sistema_principal": null,
       "faltantes": [],
       "confianza": "alta",
       "supuestos": []

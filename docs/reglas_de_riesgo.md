@@ -267,7 +267,7 @@ Así una unidad con S-02 y puntaje 20 aparece arriba de una roja con 75. Un punt
 
 ## 11. Formato de salida del motor
 
-La función principal es `evaluarUnidad(unidad, reporte, catalogos)`. Este objeto es el contrato entre backend, agente y frontend. Se guarda completo en `evaluaciones.resultado`.
+La función principal es `evaluarUnidad(unidad, reporte, catalogos, hoy)`. La forma de cada parámetro está al inicio de `backend/src/rules/riesgo.js`. `factores` viene ordenado de más a menos puntos y `sistema_principal` es el sistema del factor principal (o `null`), que usa el costo de esperar. Este objeto es el contrato entre backend, agente y frontend. Se guarda completo en `evaluaciones.resultado`.
 
 Ejemplo con el caso literal del reto (T-09)
 
@@ -292,6 +292,7 @@ Ejemplo con el caso literal del reto (T-09)
     { "id": "P-07", "descripcion": "El síntoma coincide con la falla de frenos", "puntos": 10 }
   ],
   "factor_principal": "S-03",
+  "sistema_principal": "frenos",
   "faltantes": ["codigo_exacto", "fecha_cambio_balatas"],
   "confianza": "baja",
   "supuestos": ["Falla de frenos sin gravedad confirmada, se tomó como alta"]

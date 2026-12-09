@@ -1,0 +1,52 @@
+/* Detalle de unidad. Solo tokens de tokens.css. */
+.unidad-encabezado { display: flex; align-items: center; gap: var(--espacio-4); flex-wrap: wrap; }
+.titulo-unidad { margin: 0; font-size: var(--texto-xl); font-weight: 300; letter-spacing: -0.03em; line-height: 1; }
+.urgencia-larga { margin: calc(-1 * var(--espacio-3)) 0 0; color: var(--tinta-suave); }
+.boton-redondo {
+  width: var(--toque); height: var(--toque); border-radius: var(--radio-pildora); background: var(--superficie);
+  display: grid; place-items: center; text-decoration: none; font-size: 18px; flex: none;
+}
+.unidad-columnas { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--espacio-5); }
+.columna { display: flex; flex-direction: column; gap: var(--espacio-5); min-width: 0; }
+@media (max-width: 1000px) { .unidad-columnas { grid-template-columns: minmax(0, 1fr); } }
+
+.texto-suave { color: var(--tinta-suave); font-size: var(--texto-sm); }y 
+.nota { color: var(--tinta-suave); font-size: var(--texto-sm); margin: var(--espacio-3) 0 0; }
+.nota p { margin: 0 0 var(--espacio-1); }
+.numero-grande { font-size: var(--texto-xl); font-weight: 300; letter-spacing: -0.02em; line-height: 1.1; }
+.dos-columnas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espacio-3); }
+.tres-columnas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px var(--espacio-3); }
+@media (max-width: 600px) { .tres-columnas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fila-acciones { display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-3); margin-top: var(--espacio-3); flex-wrap: wrap; }
+.aviso-ok { background: var(--marca-clara); color: var(--marca-oscura); border-radius: var(--radio-md); padding: var(--espacio-3) var(--espacio-4); margin: 0 0 var(--espacio-3); }
+
+/* Estado por sistema */
+.sistemas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 700px) { .sistemas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sistema { background: var(--superficie-suave); border-radius: 10px; padding: 14px; }
+.sistema-alerta { background: var(--amarillo-fondo); }
+.sistema-nombre { display: flex; align-items: center; gap: var(--espacio-2); font-size: 15px; }
+.sistema-estado { margin-top: var(--espacio-2); }
+
+/* Desglose del puntaje */
+.desglose { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--espacio-5); align-items: center; }
+.desglose-puntaje { display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: var(--radio-pildora); border: 12px solid var(--fondo); }
+.factores { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--espacio-3); }
+.factor-linea { display: flex; justify-content: space-between; gap: var(--espacio-3); }
+.barra { height: 8px; background: var(--fondo); border-radius: var(--radio-pildora); margin-top: var(--espacio-1); overflow: hidden; }
+.barra span { display: block; height: 100%; background: var(--tinta); border-radius: var(--radio-pildora); }
+
+/* Falta confirmar */
+.lista-filas { list-style: none; margin: 0; padding: 0; }
+.lista-filas li { display: flex; justify-content: space-between; gap: var(--espacio-4); padding: var(--espacio-3) 0; border-top: 1px solid var(--fondo); }
+
+/* Costo */
+.barra-costo { display: flex; gap: var(--espacio-1); height: 10px; margin-top: 14px; }
+.barra-costo span { border-radius: var(--radio-sm); }
+
+/* Reasignación */
+.candidatas { border: 0; margin: 0 0 var(--espacio-3); padding: 0; display: flex; flex-direction: column; gap: var(--espacio-2); }
+.candidatas legend { margin-bottom: var(--espacio-2); }
+.candidata { display: flex; align-items: center; gap: var(--espacio-3); border-radius: 10px; padding: var(--espacio-3) 14px; background: var(--superficie-suave); cursor: pointer; min-height: var(--toque); }
+.candidata input { width: 18px; height: 18px; accent-color: var(--marca); }
+.candidata-activa { box-shadow: inset 0 0 0 2px var(--marca); }

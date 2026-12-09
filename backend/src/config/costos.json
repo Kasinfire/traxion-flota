@@ -1,9 +1,45 @@
 {
   "_nota": "Costos ficticios en MXN (reglas 13.1). El equipo los ajusta.",
-  "frenos": { "preventivo": 8000, "correctivo": 35000, "grua": 12000, "dias_fuera_correctivo": 4, "costo_dia_unidad_parada": 6000 },
-  "motor": { "preventivo": 12000, "correctivo": 90000, "grua": 12000, "dias_fuera_correctivo": 10, "costo_dia_unidad_parada": 6000 },
-  "direccion": { "preventivo": 6000, "correctivo": 30000, "grua": 12000, "dias_fuera_correctivo": 3, "costo_dia_unidad_parada": 6000 },
-  "llantas": { "preventivo": 5000, "correctivo": 15000, "grua": 8000, "dias_fuera_correctivo": 1, "costo_dia_unidad_parada": 6000 },
-  "electrico": { "preventivo": 3000, "correctivo": 12000, "grua": 8000, "dias_fuera_correctivo": 2, "costo_dia_unidad_parada": 6000 },
-  "general": { "preventivo": 6000, "correctivo": 30000, "grua": 10000, "dias_fuera_correctivo": 3, "costo_dia_unidad_parada": 6000 }
+  "frenos": {
+    "preventivo": 8000,
+    "correctivo": 35000,
+    "grua": 12000,
+    "dias_fuera_correctivo": 4,
+    "costo_dia_unidad_parada": 6000
+  },
+  "motor": {
+    "preventivo": 12000,
+    "correctivo": 90000,
+    "grua": 12000,
+    "dias_fuera_correctivo": 10,
+    "costo_dia_unidad_parada": 6000
+  },
+  "direccion": {
+    "preventivo": 6000,
+    "correctivo": 30000,
+    "grua": 12000,
+    "dias_fuera_correctivo": 3,
+    "costo_dia_unidad_parada": 6000
+  },
+  "llantas": {
+    "preventivo": 5000,
+    "correctivo": 15000,
+    "grua": 8000,
+    "dias_fuera_correctivo": 1,
+    "costo_dia_unidad_parada": 6000
+  },
+  "electrico": {
+    "preventivo": 3000,
+    "correctivo": 12000,
+    "grua": 8000,
+    "dias_fuera_correctivo": 2,
+    "costo_dia_unidad_parada": 6000
+  },
+  "general": {
+    "preventivo": 6000,
+    "correctivo": 30000,
+    "grua": 10000,
+    "dias_fuera_correctivo": 3,
+    "costo_dia_unidad_parada": 6000
+  }
 }

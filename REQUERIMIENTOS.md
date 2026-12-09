@@ -357,10 +357,13 @@ Dirección de las dependencias: `routes → middlewares → controllers → agen
 | Colores, tipografía, radios, espacios | `frontend/src/styles/tokens.css` | Escribir un hex suelto en un componente |
 | Botón, tarjeta, etiqueta, campo, layout con menú y pie | `frontend/src/components/base/` | Copiar el estilo de un botón a otro componente |
 | Color y texto por nivel, aviso al operador por urgencia | `frontend/src/lib/niveles.js` | Repetir `if (nivel === 'rojo')` en cada pantalla |
+| Nombres para mostrar (sistemas, faltantes, estados, reglas) | `frontend/src/lib/textos.js` | Escribir "Último cambio de balatas" en cada componente |
 | Llamadas al backend, token y tiempo límite | `frontend/src/services/api.js` | Usar `fetch` directo en una página |
 | Cálculo de riesgo, costo y reasignación | `backend/src/rules/` | Calcular algo del riesgo en un controlador o en el frontend |
 | Orden de la tabla de flota | El backend (`GET /api/unidades` ya viene ordenado) | Volver a ordenar en el frontend |
 | Errores del backend | `backend/src/utils/errores.js` y `middlewares/errores.js` | `res.status(500).json(...)` a mano en cada ruta |
+| Datos de prueba | `backend/src/data/semilla.js` (de ahí salen la base en memoria, `seed.sql` y `flota_respaldo.json`) | Escribir las unidades a mano en otro archivo |
+| Lectura y escritura de datos | `backend/src/data/` (`FUENTE_DATOS=memoria` o `supabase`, misma interfaz) | Usar el cliente de Supabase fuera de `data/supabase.js` |
 | Pesos, umbrales, catálogos y palabras de S-02 | `backend/src/rules/config.js` | Números mágicos en `riesgo.js` |
 
 ```
@@ -382,20 +385,19 @@ traxion-flota/
 │   ├── reglas_de_riesgo.md
 │   ├── guia_visual.md
 │   ├── ux.md
-│   ├── documento_ejecutivo.pdf
 │   ├── arquitectura.png
 │   ├── tareas/                # una guía por tarea para pasarle a la IA
 │   └── wireframes/
 │
 ├── supabase/
-│   ├── schema.sql
-│   └── seed.sql
+│   ├── schema.sql             # tablas y RLS, se corre una vez en el SQL Editor
+│   └── seed.sql               # generado con npm run seed, no se edita a mano
 │
 ├── backend/
-│   ├── package.json           # scripts dev, start, test, lint, respaldo
+│   ├── package.json           # scripts dev, start, test, lint, seed, respaldo
 │   ├── eslint.config.js
 │   ├── .env.example
-│   ├── scripts/generar_respaldo.js
+│   ├── scripts/               # generar_seed.js y generar_respaldo.js, ambos desde data/semilla.js
 │   ├── src/
 │   │   ├── server.js
 │   │   ├── app.js             # CORS, /health, rutas y manejo de errores
@@ -405,10 +407,11 @@ traxion-flota/
 │   │   ├── controllers/       # sesion, unidades, evaluaciones, agente
 │   │   ├── agent/             # agente.js, herramientas.js, prompts.js, plantilla.js
 │   │   ├── services/          # sesion, unidades, evaluaciones, reasignacion, taller
+│   │   ├── data/              # semilla.js (datos de prueba), memoria.js, supabase.js, index.js
 │   │   ├── rules/             # config, validacion, faltantes, riesgo, botones, costos, reasignacion
 │   │   └── utils/errores.js   # ErrorApp y manejar() para no repetir try/catch
 │   └── tests/
-│       ├── fixtures/
+│       ├── fixtures/unidades.js  # entradas de T-01 a T-12
 │       └── riesgo.test.js     # T-01 a T-12 y el caso con botones
 │
 └── frontend/
@@ -422,12 +425,14 @@ traxion-flota/
     └── src/
         ├── main.jsx
         ├── App.jsx            # rutas
-        ├── styles/            # tokens.css, base.css, componentes.css
+        ├── styles/            # tokens.css, base.css, componentes.css, unidad.css
         ├── lib/niveles.js     # color y texto por nivel, urgencia corta, aviso al operador
+        ├── lib/textos.js      # nombres de sistemas, datos faltantes, estados, reglas y rutas
         ├── services/api.js    # único cliente del backend
         ├── hooks/             # useSesion.js, useUnidades.js
         ├── components/
         │   ├── base/          # Layout, Boton, Tarjeta, Etiqueta, Campo
+        │   ├── unidad/        # EstadoSistemas, DesglosePuntaje, FaltaConfirmar, CostoEsperar
         │   ├── Semaforo.jsx
         │   ├── Indicadores.jsx, TablaFlota.jsx, TarjetaDatos.jsx, Resultado.jsx
         │   ├── Chat.jsx, RespuestasRapidas.jsx, CapturaBotones.jsx
@@ -440,6 +445,11 @@ Qué cambió contra la v2 y por qué
 - Se agregaron `sesion.*` y `middlewares/auth.js`. La API ya tenía `/api/sesion` y RNF-11 pide revisar el perfil en el backend, pero no había dónde ponerlo.
 - El costo de esperar y la elección de candidata pasaron de `services/` a `rules/` como funciones puras, para probarlas sin Supabase.
 - `scripts/` pasó a `backend/scripts/`. En la raíz no hay `package.json`.
+- Se agregó `backend/src/data/`. Con `FUENTE_DATOS=memoria` (por defecto) el backend funciona sin llaves usando `semilla.js`, y se reinicia limpio cada vez que arranca. Con `FUENTE_DATOS=supabase` usa la base real. Los services no saben cuál es.
+- `unidades` tiene `datos_extra` (jsonb) para los datos por sistema de reglas 5.2 (balatas, aceite, presión, etc.).
+- El objeto del motor incluye `sistema_principal` (sistema del factor principal) para calcular el costo de esperar (reglas 13.1).
+- Detalle de unidad: `components/unidad/` (EstadoSistemas, DesglosePuntaje, FaltaConfirmar, CostoEsperar), `TarjetaDatos` y `TarjetaAccion`. API: `PATCH /api/unidades/:id`, `PATCH /:id/estado` y `POST /:id/reasignar`. El detalle trae `costo` (desglose de 13.1) y `reasignacion` (candidatas de 13.2). `liberada` y `POST /:id/servicio` siguen pendientes.
+- Los tokens de sesión se firman con `SESION_SECRETO` en el backend. La contraseña de demo de coordinación y taller es `SESION_CONTRASENA_DEMO`. Supabase Auth queda como siguiente paso.
 - El frontend suma las páginas `Inicio`, `Reportar` y `Taller`, la base compartida (`components/base/`, `lib/niveles.js`, `styles/tokens.css`) y los componentes `CapturaBotones` y `AvisoServidor`.
 - `frontend/.env.example` incluye `VITE_DEMO` (RNF-13).
 - `docs/tareas/` con una guía por tarea para que la IA de cada quien siga las mismas reglas.
@@ -494,7 +504,7 @@ Un issue pasa a Hecho cuando
 | 1 · Backend y datos | `backend/src/rules`, `services`, `middlewares`, endpoints, `supabase/`, pruebas, `backend/scripts/` |
 | 2 · Agente de IA | `backend/src/agent`, prompts, plantilla de respaldo, `rules/botones.js` con su prueba, `BITACORA_IA.md` |
 | 3 · Frontend y UX | `frontend/`, `docs/ux.md`, wireframes, deploy, ping de Render |
-| Las tres | README, documento ejecutivo y presentación |
+| Las tres | README y presentación |
 
 Hoy en la noche las tres acuerdan el objeto de salida del motor (`docs/reglas_de_riesgo.md`, sección 11). Es el contrato que une backend, agente y frontend. Mientras el motor no esté listo, frontend y agente trabajan con ese objeto escrito a mano.
 
@@ -507,7 +517,7 @@ Hoy en la noche las tres acuerdan el objeto de salida del motor (`docs/reglas_de
 | Miércoles tarde | Agente con Gemini (extraer, confirmar, preguntar con botones, explicar). Plantilla de respaldo. Dudas a las 6:30 pm |
 | **Miércoles 4:30 pm · punto de corte** | Si el caso del reto no funciona de punta a punta en el deploy (reportar, evaluar, ver la tabla actualizada), se cancelan todos los diferenciadores y la noche se dedica solo a eso |
 | Miércoles noche | Costo de esperar, indicadores, reasignación, estado de seguimiento. Revisión con heurísticas. Respaldo estático |
-| Jueves antes de las 9 am | **Se congela el código.** Después solo README, bitácora y documento ejecutivo |
+| Jueves antes de las 9 am | **Se congela el código.** Después solo README y bitácora |
 | Jueves 11 am | Entrega por formulario (no esperar a las 11:58) |
 
 ### 8.7 Orden de recorte
@@ -532,7 +542,7 @@ Nunca se recorta el motor de reglas, sus pruebas, la plantilla de respaldo ni el
 |---|---|---|---|
 | E-01 | README con problema, para quién es, cómo funciona, cómo probarla, impacto esperado y limitaciones | `README.md` | Alta |
 | E-02 | Bitácora de IA con 3 prompts reales y qué se corrigió en cada uno | `BITACORA_IA.md` | Alta |
-| E-03 | Documento ejecutivo de 1 página (problema operativo, lógica del modelo, impacto esperado, limitaciones y siguientes pasos) | `docs/documento_ejecutivo.pdf` | Alta |
+| E-03 | ~~Documento ejecutivo~~: no se pide en esta edición. Problema, impacto, limitaciones y siguientes pasos van en el README | — | — |
 | E-04 | Tabla de reglas de riesgo y justificación de umbrales | `docs/reglas_de_riesgo.md` | Alta |
 | E-05 | Documento de UX con personas, journey map, wireframes y revisión de heurísticas | `docs/ux.md` | Alta |
 | E-06 | Diagrama de arquitectura | `docs/arquitectura.png` | Media |
@@ -600,7 +610,7 @@ Siguientes pasos que mencionamos en el README y el pitch
 |---|---|---|
 | Problema y diseño | 40% | RF-05 a RF-17, RF-27, RF-28, UX-01 a UX-09, E-04, E-05 |
 | Ejecución y proceso | 30% | RF-19 a RF-22, RNF-01 a RNF-10, metodología (sección 8), E-02 |
-| Impacto y presentación | 30% | RF-23, RF-24, RF-29, RF-30, RF-36, E-01, E-03 |
+| Impacto y presentación | 30% | RF-23, RF-24, RF-29, RF-30, RF-36, E-01 |
 
 ---
 

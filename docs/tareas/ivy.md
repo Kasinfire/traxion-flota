@@ -14,7 +14,7 @@ El operador escribe algo como *"tiene falla en frenos y vibra al frenar en la ba
 
 **Gemini entiende y explica. Las reglas deciden.**
 
-Gemini nunca dice si la unidad está en rojo, amarillo o verde. Eso lo calcula el motor de reglas del proyecto (otra persona lo programa). Gemini solo:
+Gemini nunca dice si la unidad está en rojo, amarillo o verde. Eso lo calcula el motor de reglas del proyecto, que ya está programado y probado en `backend/src/rules/`. Gemini solo:
 
 1. Entiende lo que escribió el operador
 2. Pregunta lo que falta
@@ -85,7 +85,10 @@ npm install
 FRONTEND_URL=http://localhost:5173
 GEMINI_API_KEY=pega-aqui-tu-llave
 GEMINI_MODEL=gemini-3.8-flash
+SESION_OPCIONAL=true
 ```
+
+`SESION_OPCIONAL=true` te deja probar el chat sin pasar por la pantalla de Inicio (que hace Mariola). Es solo para tu computadora: en Render nunca se pone.
 
 Si en AI Studio no aparece "Gemini 3.8 Flash", usa el Flash más alto que sí aparezca, con su nombre tal cual.
 
@@ -223,7 +226,7 @@ Esta es la más difícil. Hazla por partes y prueba después de cada una.
 
 **Mensaje para tu IA, parte B (las herramientas):**
 
-> Misión 4B: en `backend/src/agent/herramientas.js` declara y ejecuta `obtener_unidad(unidad_id)` y `evaluar_unidad(unidad_id, datos_reporte)` con function calling de Gemini. Como el motor de reglas todavía no existe, `evaluar_unidad` regresa el objeto de ejemplo de U-07 de la sección 11 de `docs/reglas_de_riesgo.md`, marcado `// simulado`. Cuando Gemini llame `evaluar_unidad`, la respuesta es `tipo: "resultado"` con ese objeto en `resultado`. Respeta el "Contrato de POST /api/agente" de la referencia.
+> Misión 4B: en `backend/src/agent/herramientas.js` declara y ejecuta `obtener_unidad(unidad_id)` y `evaluar_unidad(unidad_id, datos_reporte)` con function calling de Gemini. Usa lo que ya existe, no lo vuelvas a programar: `obtener_unidad` llama `obtenerDetalle(unidad_id)` de `services/unidades.service.js`, y `evaluar_unidad` primero limpia los datos con `limpiarDatosExtraidos` de `rules/validacion.js` y luego llama `evaluarReporte(...)` de `services/evaluaciones.service.js`, como dice "Funciones del backend que ya existen" en la referencia. Si `limpiarDatosExtraidos` descarta algo, el agente vuelve a preguntar ese dato. Cuando Gemini llame `evaluar_unidad`, la respuesta es `tipo: "resultado"` con ese objeto en `resultado`. Respeta el "Contrato de POST /api/agente" de la referencia.
 
 **Mensaje para tu IA, parte C (el plan B):**
 
@@ -250,7 +253,7 @@ Esta es la más difícil. Hazla por partes y prueba después de cada una.
 
 **Mensaje para tu IA:**
 
-> Misión 5: llena `frontend/src/components/CapturaBotones.jsx` con las 4 preguntas de "Captura con botones" de la referencia de `docs/tareas/ivy.md`, como en el wireframe https://claude.ai/artifact/FrJAC8Cfs4wRvpFNc3NBZK#artboard-OperadorSinIA. En Reportar, si `api.agente` falla o tarda más de 10 segundos, cambia a esta captura. Llena también `backend/src/rules/botones.js` siguiendo la sección 5.5 de `docs/reglas_de_riesgo.md`. Si `POST /api/evaluaciones` todavía no existe, simúlalo en `services/api.js` con `// simulado`.
+> Misión 5: llena `frontend/src/components/CapturaBotones.jsx` con las 4 preguntas de "Captura con botones" de la referencia de `docs/tareas/ivy.md`, como en el wireframe https://claude.ai/artifact/FrJAC8Cfs4wRvpFNc3NBZK#artboard-OperadorSinIA. En Reportar, si `api.agente` falla o tarda más de 10 segundos, cambia a esta captura. Para mandarla usa `api.evaluar(...)`, que ya existe en `services/api.js` y llama a `POST /api/evaluaciones` (también ya existe). Llena `backend/src/rules/botones.js` con una función `traducirBotones(respuestas)` que regrese un `reporte` con la forma de "Forma de datos_reporte" (reglas 5.5), y úsala donde dice "Pendiente (Ivy)" en `backend/src/controllers/evaluaciones.controller.js`. Cambia el `test.todo` de botones en `backend/tests/riesgo.test.js` por una prueba real.
 
 ✅ **Debes ver:** apagas el backend (`Ctrl + C` en la terminal 1), escribes en el chat, y en máximo 10 segundos aparecen los botones. Frenos + Vibración + "Sí" en el tablero da Rojo · Intervenir · Inmediata, igual que el chat.
 
@@ -326,7 +329,7 @@ Esta parte es técnica. No necesitas entenderla toda: tu IA la usa.
 - Frontend: `pages/Reportar.jsx` (hoy dice "En construcción"), `components/Chat.jsx`, `RespuestasRapidas.jsx`, `Resultado.jsx` y `CapturaBotones.jsx`
 - Backend: `agent/agente.js`, `herramientas.js`, `prompts.js`, `plantilla.js`, `routes/agente.routes.js`, `controllers/agente.controller.js` y `rules/botones.js`
 
-**No son de Ivy aunque estén vacíos:** `rules/riesgo.js`, `validacion.js`, `faltantes.js` y `config.js` son el motor de reglas, de quien tiene Backend y datos. Mientras no existan, se simula su resultado.
+**Ya existen y no son de Ivy (no los cambies):** el motor de reglas (`rules/riesgo.js`, `validacion.js`, `faltantes.js`, `config.js`, `costos.js`), `services/`, `data/`, las rutas de sesión, unidades y evaluaciones, y sus pruebas (`npm test` en `backend`). Si algo del motor no te cuadra, avisa en el grupo en lugar de cambiarlo.
 
 | Necesitas | Usa |
 |---|---|
@@ -399,6 +402,46 @@ agente: async ({ mensajes }) => {
 },
 ```
 
+### Forma de `datos_reporte`
+
+Es lo que recibe el motor (`backend/src/rules/riesgo.js`). Gemini lo va llenando en `datos_extraidos` y `evaluar_unidad` lo manda tal cual:
+
+```js
+{
+  texto_original: 'tiene falla en frenos y vibra al frenar en la bajada', // lo que escribió el operador (S-02 busca aquí)
+  sistema: 'frenos',             // frenos | motor | direccion | llantas | electrico
+  sintoma: 'vibración al frenar',
+  codigo: null,                  // código exacto si lo dijo, por ejemplo 'C1201'. Nunca la gravedad
+  falla_en_tablero: true,        // "tiene falla en frenos" sin código
+  senal_peligro: false,          // casilla de peligro de la captura con botones
+  datos_extra: { fecha_cambio_balatas: null }, // null = "No sé"
+  no_sabe: [],                   // en botones: campos que respondió "No sé", por ejemplo ['sistema']
+}
+```
+
+Con esos datos, U-07 da Rojo · Intervenir · Inmediata por la regla S-03.
+
+### Funciones del backend que ya existen
+
+```js
+import { obtenerDetalle } from '../services/unidades.service.js';
+import { evaluarReporte } from '../services/evaluaciones.service.js';
+import { limpiarDatosExtraidos } from '../rules/validacion.js';
+import { datos } from '../data/index.js';
+
+const unidad = await obtenerDetalle('U-07'); // datos, último reporte, evaluación actual y catálogos
+const { datos: limpios, descartados } = limpiarDatosExtraidos(datosExtraidos, await datos.catalogos());
+const resultado = await evaluarReporte({
+  unidad_id: 'U-07',
+  reporte: limpios,          // forma de datos_reporte
+  canal: 'chat',
+  conversacion: mensajes,
+  numero_empleado: req.sesion.numero,
+}); // objeto del motor (reglas 11). Si los datos no pasan la validación lanza ErrorApp(400)
+```
+
+Para proteger `/api/agente`: `agenteRoutes.post('/', requierePerfil('operador', 'coordinacion'), manejar(c.turno))`, con `requierePerfil` de `middlewares/auth.js`, y móntala en `app.js` donde dice "Pendiente (Ivy)".
+
 ### Contrato de `POST /api/agente` (REQUERIMIENTOS 2.2 y 2.3)
 
 Petición:
@@ -448,7 +491,7 @@ const respuesta = await ai.models.generateContent({
 - Tiempo límite de 10 s con `Promise.race`. Si se pasa, hay error o 429: plantilla con `origen_explicacion: "plantilla"`
 - La llave solo se lee de `env.geminiApiKey`
 - Solo datos ficticios (plan gratis)
-- Todo lo que extrae Gemini pasa por `rules/validacion.js` antes del motor. Mientras no exista, se valida que `sistema` sea uno de: frenos, motor, direccion, llantas, electrico
+- Todo lo que extrae Gemini pasa por `limpiarDatosExtraidos(datos, catalogos)` de `rules/validacion.js` antes del motor. Regresa `{ datos, descartados }`: si `descartados` no está vacío, el agente vuelve a preguntar esos campos
 
 ### Lo que el prompt le pide a Gemini (reglas 5.4)
 

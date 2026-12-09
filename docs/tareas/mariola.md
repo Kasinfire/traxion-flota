@@ -65,7 +65,9 @@ Deja esa terminal abierta mientras trabajas: la página se actualiza sola cada v
 - [Pantalla de Inicio](https://claude.ai/artifact/FrJAC8Cfs4wRvpFNc3NBZK#artboard-Inicio)
 - [Centro de control de flota](https://claude.ai/artifact/FrJAC8Cfs4wRvpFNc3NBZK#artboard-Main)
 
-No necesitas llaves secretas, ni Supabase, ni Gemini, ni prender el backend. Los datos de prueba ya están listos.
+No necesitas llaves secretas, ni Supabase, ni Gemini, ni prender el backend. Tu página habla con el backend que ya está publicado en Render, y si no responde usa los datos de prueba de `frontend/public/flota_respaldo.json`.
+
+**El backend ya tiene lo que necesitas:** el login de verdad (números de prueba y contraseña `demo1234`) y la flota ya calculada y ordenada. Tú solo haces las pantallas.
 
 ---
 
@@ -103,11 +105,11 @@ Después, para cada misión, pega el mensaje de esa misión.
 
 **Mensaje para tu IA:**
 
-> Misión 1: llena `frontend/src/hooks/useUnidades.js` para que cargue `/flota_respaldo.json` y regrese `{ unidades, cargando, error }`. Luego, en `frontend/src/pages/Flota.jsx`, usa ese hook y muestra temporalmente el texto "Unidades: N" dentro de la Tarjeta que ya existe. Todavía no hagas la tabla.
+> Misión 1: llena `frontend/src/hooks/useUnidades.js` para que pida la flota con `api.unidades()` de `services/api.js` y, si falla (por ejemplo porque todavía no hay sesión), use `/flota_respaldo.json`. Regresa `{ unidades, cargando, error, respaldo }`, donde `respaldo` es true si vienen del JSON. Luego, en `frontend/src/pages/Flota.jsx`, usa ese hook y muestra temporalmente el texto "Unidades: N" dentro de la Tarjeta que ya existe. Todavía no hagas la tabla.
 
 **Para revisar:** abre http://localhost:5173/flota
 
-✅ **Debes ver:** "Unidades: 10".
+✅ **Debes ver:** "Unidades: 16". Como todavía no tienes la pantalla de Inicio, salen del JSON de respaldo; es normal.
 
 ---
 
@@ -124,7 +126,7 @@ Después, para cada misión, pega el mensaje de esa misión.
 **Para revisar en /flota:**
 
 ✅ **Debes ver:**
-- 10 filas, en este orden: U-07, U-03, U-11, U-05, U-14, U-16, U-09, U-02, U-12, U-01
+- 16 filas. Las primeras 8 en este orden: U-07, U-03, U-11, U-05, U-14, U-16, U-09, U-02. Después las 8 verdes
 - U-07 con punto rojo, urgencia "Inmediata", confianza "Baja" en negritas y motivo que empieza con "S-03 ·"
 - U-16 con ruta "Sin ruta"
 - Ninguna fila dice "disponible"
@@ -139,7 +141,7 @@ Después, para cada misión, pega el mensaje de esa misión.
 
 > Misión 3: llena `frontend/src/components/Indicadores.jsx` y ponlo arriba de la tabla en `Flota.jsx`. Muestra: Rojo · Intervenir, Amarillo · Revisar, Verde · Mantener, Confianza baja, y "Costo si las fallas ocurren" (la suma de `costo_de_esperar`, en miles de MXN). Cuenta todo a partir de los datos, no escribas números fijos. Usa el wireframe como guía.
 
-✅ **Debes ver:** 3 · 5 · 2 · 4 · 606 mil MXN
+✅ **Debes ver:** 3 · 5 · 8 · 4 · 606 mil MXN
 
 ---
 
@@ -161,7 +163,7 @@ Después, para cada misión, pega el mensaje de esa misión.
 
 **Mensaje para tu IA:**
 
-> Misión 5: llena `frontend/src/pages/Inicio.jsx` siguiendo "Flujo de Inicio" y "Login simulado" de la sección "Referencia para tu IA" de `docs/tareas/mariola.md`. La simulación va en `services/api.js`, no en la página. Usa `Campo` y `Boton`. Compara con el wireframe: https://claude.ai/artifact/FrJAC8Cfs4wRvpFNc3NBZK#artboard-Inicio
+> Misión 5: llena `frontend/src/pages/Inicio.jsx` siguiendo "Flujo de Inicio" de la sección "Referencia para tu IA" de `docs/tareas/mariola.md`. Usa `api.identificar` y `api.iniciarSesion`, que ya existen en `services/api.js` y hablan con el backend real; no los simules. Usa `Campo` y `Boton`. Compara con el wireframe: https://claude.ai/artifact/FrJAC8Cfs4wRvpFNc3NBZK#artboard-Inicio
 
 **Para revisar en http://localhost:5173:**
 
@@ -171,6 +173,7 @@ Después, para cada misión, pega el mensaje de esa misión.
 - Escribes 99999 › sale "No encontramos ese número. Revisa tu gafete o pregunta a tu coordinador"
 - "No soy yo" te regresa al inicio con el campo vacío
 - Abajo se ven los 3 botones de números de prueba
+- Después de entrar como 10032, la tabla de /flota ya viene del backend (la del JSON y la del backend se ven iguales)
 
 ---
 
@@ -237,7 +240,7 @@ git push -u origin feat/RF-19-tabla-flota
 
 ### Datos
 
-`frontend/public/flota_respaldo.json` tiene 10 unidades con la misma forma que va a mandar `GET /api/unidades` (REQUERIMIENTOS 2.3):
+`GET /api/unidades` (con `api.unidades()`) regresa las 16 unidades ya evaluadas y ordenadas. `frontend/public/flota_respaldo.json` tiene exactamente lo mismo y se usa si el backend no responde. Cada unidad (REQUERIMIENTOS 2.3):
 
 ```json
 {
@@ -263,7 +266,8 @@ git push -u origin feat/RF-19-tabla-flota
 - `ruta` puede ser `null`: se muestra "Sin ruta"
 - `costo_de_esperar` puede ser `null` (unidades verdes): cuenta como 0
 - `factores` puede estar vacío: el motivo sale de `faltantes` o de `supuestos`
-- `useUnidades.js` lee `/flota_respaldo.json` con `fetch` por ahora. Cuando exista `GET /api/unidades`, solo cambia ese hook para usar `api.unidades()` con el JSON como respaldo. Ninguna página cambia
+- `useUnidades.js` usa `api.unidades()` y, si falla, lee `/flota_respaldo.json` con `fetch` (es un archivo estático, no el backend). Si usa el respaldo, la página muestra un aviso chico: "Sin conexión con el servidor, mostrando la última copia"
+- `GET /api/unidades` pide sesión de coordinación o taller. Sin sesión responde 401 y se usa el respaldo
 
 ### Reglas de la tabla (RF-19, RF-20, UX-06)
 
@@ -285,29 +289,21 @@ git push -u origin feat/RF-19-tabla-flota
 4. Error 404: "No encontramos ese número. Revisa tu gafete o pregunta a tu coordinador". Nunca decir qué perfil tendría
 5. Los botones de números de prueba (40218 Operador, 10032 Coordinación, 20511 Taller) solo si `import.meta.env.VITE_DEMO === 'true'`. Al darles clic llenan el campo
 
-### Login simulado (va en `services/api.js`)
+### Login (ya existe en `services/api.js`, no lo simules)
 
 ```js
-// simulado: quitar cuando existan POST /api/sesion/identificar y POST /api/sesion. Nombres ficticios
-const DEMO = {
-  40218: { nombre: 'Rafael Gómez', perfil: 'operador' },
-  10032: { nombre: 'Laura Méndez', perfil: 'coordinacion' },
-  20511: { nombre: 'Jorge Pérez', perfil: 'taller' },
-};
-const NO_ENCONTRADO = 'No encontramos ese número. Revisa tu gafete o pregunta a tu coordinador.';
+await api.identificar('10032');
+// → { nombre: 'Laura Méndez', perfil: 'coordinacion' }
+// Número que no existe: lanza ErrorApi con status 404 y el mensaje para mostrar
 
-// dentro de `export const api = { ... }`:
-identificar: async (numero) => {
-  const empleado = DEMO[numero];
-  if (!empleado) throw new ErrorApi(404, NO_ENCONTRADO);
-  return empleado;
-},
-iniciarSesion: async ({ numero, contrasena, unidad }) => {
-  const empleado = DEMO[numero];
-  if (!empleado) throw new ErrorApi(404, NO_ENCONTRADO);
-  if (empleado.perfil !== 'operador' && contrasena !== 'demo1234') {
-    throw new ErrorApi(401, 'La contraseña no es correcta.');
-  }
-  return { ...empleado, numero, unidad: unidad ?? null, token: 'demo' };
-},
+await api.iniciarSesion({ numero: '10032', contrasena: 'demo1234' });
+await api.iniciarSesion({ numero: '40218', unidad: 'U-07' });
+// → { numero, nombre, perfil, unidad, token }. El token ya queda guardado: no hagas nada con él
+// Contraseña mala: ErrorApi 401. Unidad que no existe: ErrorApi 400
+
+await api.cerrarSesion();
 ```
+
+- Muestra `error.message` tal cual: el backend ya manda el texto en español
+- Perfiles: `operador`, `coordinacion`, `taller`. Coordinación va a `/flota`, taller a `/taller`, operador a `/reportar/{unidad}`
+- Los números de prueba son 40218 (operador), 10032 (coordinación) y 20511 (taller)
