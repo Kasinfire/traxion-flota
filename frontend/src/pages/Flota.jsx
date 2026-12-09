@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Boton, Tarjeta } from '../components/base';
 import Aviso from '../components/Aviso.jsx';
 import AvisoServidor from '../components/AvisoServidor.jsx';
@@ -38,8 +37,6 @@ export default function Flota() {
   const [elegida, setElegida] = useState(null);
   const [capturar, setCapturar] = useState(null);
   const [aviso, setAviso] = useState(null);
-  const [buscar, setBuscar] = useState('');
-  const navigate = useNavigate();
 
   const cargarAgenda = useCallback(() => {
     api
@@ -82,6 +79,7 @@ export default function Flota() {
             {saludo()}
             {sesion?.nombre ? `, ${sesion.nombre.split(' ')[0]}` : ''}
           </h1>
+
           <p className="texto-suave">
             {hoy()}.{' '}
             {flota
@@ -91,47 +89,6 @@ export default function Flota() {
               : 'Cargando la flota…'}
           </p>
         </div>
-        <form
-          className="buscar"
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            // "7", "u7", "U-07": todas llevan a U-07.
-            const numero = buscar.replace(/\D/g, '');
-            const encontrada =
-              numero && flota?.find((u) => u.id === `U-${numero.padStart(2, '0')}`);
-            if (encontrada) navigate(`/unidades/${encontrada.id}`);
-          }}
-        >
-          <label htmlFor="buscar-unidad" className="solo-lector">
-            Ir a una unidad
-          </label>
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" />
-          </svg>
-          <input
-            id="buscar-unidad"
-            placeholder="Ir a unidad, ej. U-07"
-            value={buscar}
-            onChange={(e) => setBuscar(e.target.value)}
-            list="lista-unidades"
-          />
-          <datalist id="lista-unidades">
-            {flota?.map((u) => (
-              <option key={u.id} value={u.id} />
-            ))}
-          </datalist>
-        </form>
       </header>
 
       

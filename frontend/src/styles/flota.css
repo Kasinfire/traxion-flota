@@ -184,3 +184,81 @@
 
 
 @media (prefers-reduced-motion: reduce) { .cita { transition: none; } }
+
+/* ==========================================
+   BUSCADOR DE UNIDADES
+   ========================================== */
+
+.bento-atender .buscar-atender {
+  width: 100%;
+  box-sizing: border-box;
+
+  background: var(--superficie-suave);
+  border: 1px solid var(--borde);
+
+  margin-bottom: var(--espacio-3);
+  padding: 0 var(--espacio-3);
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.buscar-atender:focus-within {
+  background: var(--superficie);
+  border-color: var(--marca);
+}
+
+.buscar-atender input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+.buscar-atender svg {
+  flex-shrink: 0;
+}
+
+.buscar-atender input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.buscar-limpiar {
+  display: grid;
+  place-items: center;
+
+  width: 28px;
+  height: 28px;
+
+  border: none;
+  border-radius: var(--radio-pildora);
+
+  background: var(--fondo);
+  color: var(--tinta-suave);
+
+  font-size: 20px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.buscar-limpiar:hover {
+  background: var(--marca-clara);
+  color: var(--marca-oscura);
+}
+
+.buscar-resultados {
+  margin: 0 0 var(--espacio-2);
+  font-size: var(--texto-xs);
+  color: var(--tinta-suave);
+}
+
+.buscar-sin-resultados {
+  padding: var(--espacio-5);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-atender .buscar-atender {
+    transition: none;
+  }
+}

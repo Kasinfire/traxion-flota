@@ -20,8 +20,33 @@ export default function TablaFlota({ flota, seleccionada, onSeleccionar }) {
   const atencion = flota.filter(requiereAtencion);
   const [vista, setVista] = useState('atencion');
   const [completa, setCompleta] = useState(false);
-  const todas = vista === 'atencion' ? atencion : flota;
-  const filas = completa ? todas : todas.slice(0, MINIMO);
+  const [buscar, setBuscar] = useState('');
+
+  const consulta = buscar.trim().toLowerCase();
+
+  const base = vista === 'atencion' ? atencion : flota;
+
+  const todas = base.filter((u) => {
+    const texto = [
+      u.id,
+      motivo(u.evaluacion),
+      u.ruta?.nombre,
+      u.ruta?.condicion,
+    ].filter(Boolean).join(' ').toLowerCase();
+
+    const numero = consulta.replace(/^u-?/, '');
+
+    const coincideNumero =
+      /^\d+$/.test(numero) &&
+      u.id === `U-${numero.padStart(2, '0')}`;
+
+    return !consulta || texto.includes(consulta) || coincideNumero;
+  });
+
+  const filas = completa || consulta
+    ? todas
+    : todas.slice(0, MINIMO);
+
   const ocultas = todas.length - filas.length;
 
   return (
@@ -49,6 +74,60 @@ export default function TablaFlota({ flota, seleccionada, onSeleccionar }) {
           </button>
         </div>
       </header>
+
+      <div className="buscar buscar-atender" role="search">
+        <label
+          htmlFor="buscar-unidad"
+          className="solo-lector"
+        >
+          Buscar unidad
+        </label>
+
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+
+        <input
+          id="buscar-unidad"
+          type="search"
+          placeholder="Buscar unidad, falla o ruta..."
+          value={buscar}
+          onChange={(e) => {
+            setBuscar(e.target.value);
+            setCompleta(false);
+          }}
+        />
+
+        {buscar && (
+          <button
+            type="button"
+            className="buscar-limpiar"
+            aria-label="Limpiar búsqueda"
+            onClick={() => setBuscar('')}
+          >
+            ×
+          </button>
+        )}
+      </div>
+
+      {consulta && (
+        <p className="buscar-resultados" aria-live="polite">
+          {todas.length}{' '}
+          {todas.length === 1
+            ? 'unidad encontrada'
+            : 'unidades encontradas'}
+        </p>
+      )}
 
       <ol className="lista-atender">
         {filas.map((u) => {
@@ -108,14 +187,22 @@ export default function TablaFlota({ flota, seleccionada, onSeleccionar }) {
             </li>
           );
         })}
-        {filas.length === 0 && <li className="nota">Ninguna unidad requiere atención hoy.</li>}
+        {filas.length === 0 && (
+          <li className="nota buscar-sin-resultados">
+            {consulta
+              ? 'No se encontraron unidades con esa búsqueda.'
+              : 'Ninguna unidad requiere atención hoy.'}
+          </li>
+        )}
       </ol>
       <footer className="atender-pie">
         <p className="nota leyenda">
           Inmediata: no vuelve a ruta hasta inspección. F-01 y F-02: subió a Revisar por servicio
           vencido o datos faltantes.
         </p>
-        {(ocultas > 0 || completa) && todas.length > MINIMO && (
+        {!consulta &&
+        (ocultas > 0 || completa) &&
+        todas.length > MINIMO && (
           <button
             type="button"
             className="boton boton-secundario boton-chico"
