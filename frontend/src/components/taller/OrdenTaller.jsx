@@ -34,6 +34,18 @@ export default function OrdenTaller({ id, siguiente, abrir, alCambiar }) {
 
   return (
     <section className="orden-panel" aria-label={`Orden ${unidad.id}`}>
+      {unidad.devolucion && !unidad.servicio_actual && (
+        <p className="aviso-nota">
+          Coordinación regresó tu resultado: “{unidad.devolucion.comentario}”. Revisa y envía uno
+          nuevo.
+        </p>
+      )}
+      {unidad.cita?.indicaciones && (
+        <p className="aviso-nota">
+          Bahía {unidad.cita.bahia}, {unidad.cita.hora_inicio}. Coordinación pide:{' '}
+          {unidad.cita.indicaciones}
+        </p>
+      )}
       <QueRevisar
         unidad={unidad}
         onEmpezar={async () => actualizar(await api.cambiarEstado(id, 'en_taller'))}
