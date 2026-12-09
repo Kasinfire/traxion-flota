@@ -1,5 +1,6 @@
 // Coordina unidades.service y reasignacion.service. Sin lógica de riesgo aquí.
 import { reasignar as aplicarReasignacion } from '../services/reasignacion.service.js';
+import { registrarServicio } from '../services/taller.service.js';
 import * as unidades from '../services/unidades.service.js';
 import { ErrorApp } from '../utils/errores.js';
 
@@ -26,3 +27,10 @@ export const reasignar = async (req, res) =>
   res.json(
     await aplicarReasignacion(idDe(req), String(req.body?.candidata_id ?? '').toUpperCase()),
   );
+
+// RF-36: el técnico envía el resultado. Regresa el detalle con `servicio_actual`.
+export const servicio = async (req, res) => {
+  const id = idDe(req);
+  await registrarServicio(id, req.body ?? {}, req.sesion.numero);
+  res.status(201).json(await unidades.obtenerDetalle(id));
+};

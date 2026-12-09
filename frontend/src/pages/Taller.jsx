@@ -1,10 +1,170 @@
-import { Layout, Tarjeta } from '../components/base';
+import { useCallback, useEffect, useState } from 'react';
+import { Boton, Layout, Tarjeta } from '../components/base';
+import OrdenTaller from '../components/taller/OrdenTaller.jsx';
+import { NOMBRE_SISTEMA, pesos } from '../lib/textos.js';
+import { api } from '../services/api.js';
+import '../styles/unidad.css';
+import '../styles/taller.css';
 
-// Pendiente: órdenes y resultado del taller (RF-36).
+// Órdenes de hoy del técnico (RF-36, wireframes 9 y 10). Las órdenes son las unidades que
+// coordinación programó o metió a taller. Terminada = ya tiene resultado enviado.
+const ESTADOS_ORDEN = 'programada,en_taller';
+
+const etapa = (u) =>
+  u.servicio_actual
+    ? 'terminada'
+    : u.estado_mantenimiento === 'en_taller'
+      ? 'en_curso'
+      : 'en_espera';
+const ETAPA = { en_curso: 'En curso', en_espera: 'En espera', terminada: 'Enviada ✓' };
+
 export default function Taller() {
+  const [ordenes, setOrdenes] = useState(null);
+  const [error, setError] = useState(null);
+  const [elegida, setElegida] = useState(null);
+
+  const cargar = useCallback(() => {
+    setError(null);
+    api
+      .unidades(ESTADOS_ORDEN)
+      .then((lista) => {
+        setOrdenes(lista);
+        // Se queda en la que estaba; si no, abre la primera sin terminar.
+        setElegida(
+          (actual) =>
+            lista.find((u) => u.id === actual)?.id ??
+            (lista.find((u) => !u.servicio_actual) ?? lista[0])?.id ??
+            null,
+        );
+      })
+      .catch(setError);
+  }, []);
+  useEffect(cargar, [cargar]);
+
+  if (error)
+    return (
+      <Layout>
+        <ErrorCarga error={error} reintentar={cargar} />
+      </Layout>
+    );
+  if (!ordenes)
+    return (
+      <Layout>
+        <Tarjeta>Cargando órdenes…</Tarjeta>
+      </Layout>
+    );
+
+  const abiertas = ordenes.filter((u) => !u.servicio_actual);
+  const terminadas = ordenes.filter((u) => u.servicio_actual);
+  const cuenta = (e) => ordenes.filter((u) => etapa(u) === e).length;
+  const siguiente = abiertas.find((u) => u.id !== elegida)?.id ?? null;
+
   return (
     <Layout>
-      <Tarjeta titulo="Órdenes de hoy">En construcción.</Tarjeta>
+      <header className="taller-encabezado">
+        <div style={{ flex: 1 }}>
+          <h1 className="titulo-unidad">Órdenes de hoy</h1>
+          <div className="texto-suave">
+            {new Date().toLocaleDateString('es-MX', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+            })}
+          </div>
+        </div>
+        <div className="contadores">
+          <Contador n={cuenta('terminada')} texto="terminada" plural="terminadas" />
+          <Contador n={cuenta('en_curso')} texto="en curso" plural="en curso" />
+          <Contador n={cuenta('en_espera')} texto="en espera" plural="en espera" />
+        </div>
+      </header>
+
+      {ordenes.length === 0 ? (
+        <Tarjeta titulo="Sin órdenes">
+          <p className="nota">
+            Coordinación todavía no programa unidades para hoy. Cuando lo haga, aparecen aquí.
+          </p>
+          <div className="fila-acciones">
+            <Boton variante="secundario" onClick={cargar}>
+              Actualizar
+            </Boton>
+          </div>
+        </Tarjeta>
+      ) : (
+        <div className="taller-columnas">
+          <nav className="ordenes" aria-labelledby="titulo-ordenes">
+            <h2 id="titulo-ordenes" className="tarjeta-titulo">
+              Órdenes del día
+            </h2>
+            {abiertas.length === 0 && <p className="nota">Terminaste todas las órdenes.</p>}
+            {abiertas.map((u) => (
+              <ItemOrden key={u.id} unidad={u} activa={u.id === elegida} elegir={setElegida} />
+            ))}
+            {terminadas.length > 0 && <h2 className="tarjeta-titulo ordenes-sub">Terminadas</h2>}
+            {terminadas.map((u) => (
+              <ItemOrden key={u.id} unidad={u} activa={u.id === elegida} elegir={setElegida} />
+            ))}
+          </nav>
+          {elegida && (
+            <OrdenTaller
+              key={elegida}
+              id={elegida}
+              siguiente={siguiente}
+              abrir={setElegida}
+              alCambiar={cargar}
+            />
+          )}
+        </div>
+      )}
     </Layout>
+  );
+}
+
+function Contador({ n, texto, plural }) {
+  return (
+    <div className="contador">
+      <div className="contador-numero">{n}</div>
+      <div className="texto-suave">{n === 1 ? texto : plural}</div>
+    </div>
+  );
+}
+
+function ItemOrden({ unidad: u, activa, elegir }) {
+  const e = etapa(u);
+  const sistema = NOMBRE_SISTEMA[u.evaluacion.sistema_principal] ?? 'Revisión general';
+  const detalle = u.servicio_actual
+    ? `${sistema}, ${pesos(u.servicio_actual.costo_real)}`
+    : `${sistema}${u.ruta ? `, ${u.ruta.nombre}` : ''}`;
+  return (
+    <button
+      type="button"
+      className={`orden orden-${e} ${activa ? 'orden-activa' : ''}`.trim()}
+      aria-current={activa ? 'true' : undefined}
+      onClick={() => elegir(u.id)}
+    >
+      <span className="orden-linea">
+        <span className="orden-id">{u.id}</span>
+        <span className="orden-etapa">{ETAPA[e]}</span>
+      </span>
+      <span className="orden-detalle">{detalle}</span>
+    </button>
+  );
+}
+
+function ErrorCarga({ error, reintentar }) {
+  const sinSesion = error.status === 401 || error.status === 403;
+  return (
+    <Tarjeta
+      titulo={sinSesion ? 'Necesitas entrar como taller' : 'No se pudieron cargar las órdenes'}
+    >
+      <p>{error.message}</p>
+      <div className="fila-acciones">
+        {sinSesion ? (
+          <Boton a="/">Ir a Inicio</Boton>
+        ) : (
+          <Boton onClick={reintentar}>Intentar de nuevo</Boton>
+        )}
+      </div>
+    </Tarjeta>
   );
 }

@@ -66,6 +66,10 @@ export const api = {
   cambiarEstado: (id, estado) => pedir('PATCH', `/api/unidades/${id}/estado`, { estado }),
   reasignar: (id, candidata_id) => pedir('POST', `/api/unidades/${id}/reasignar`, { candidata_id }),
 
+  // Taller (RF-36): envía lo que encontró. cuerpo = { codigo_confirmado, alerta_correcta, hallazgos,
+  // costos: [{ concepto, monto }] }. Regresa el detalle con `servicio_actual`.
+  registrarServicio: (id, cuerpo) => pedir('POST', `/api/unidades/${id}/servicio`, cuerpo),
+
   // Captura con botones o datos estructurados. Regresa el objeto del motor (reglas 11).
   evaluar: ({ unidad_id, reporte, canal = 'botones' }) =>
     pedir('POST', '/api/evaluaciones', { unidad_id, reporte, canal }),

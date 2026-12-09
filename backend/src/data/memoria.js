@@ -8,6 +8,7 @@ const tablas = {
   unidad_codigos: copia(UNIDAD_CODIGOS),
   reportes: copia(REPORTES),
   evaluaciones: [],
+  servicios: [],
 };
 
 function armar(u) {
@@ -21,6 +22,7 @@ function armar(u) {
       .filter((c) => c.unidad_id === u.id)
       .map(({ codigo, activo, fecha_detectado }) => ({ codigo, activo, fecha_detectado })),
     ultimo_reporte: copia(reportes[0] ?? null),
+    ultimo_servicio: copia(tablas.servicios.findLast((s) => s.unidad_id === u.id) ?? null),
   };
 }
 
@@ -56,5 +58,14 @@ export const memoria = {
     };
     tablas.evaluaciones.push(nueva);
     return copia(nueva);
+  },
+  guardarServicio: async (servicio) => {
+    const nuevo = {
+      id: tablas.servicios.length + 1,
+      fecha: new Date().toISOString(),
+      ...copia(servicio),
+    };
+    tablas.servicios.push(nuevo);
+    return copia(nuevo);
   },
 };

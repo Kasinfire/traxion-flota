@@ -20,17 +20,38 @@ async function ultimosReportes(ids) {
   return porUnidad;
 }
 
+async function ultimosServicios(ids) {
+  const servicios = await consulta(
+    supabase
+      .from('servicios')
+      .select('*')
+      .in('unidad_id', ids)
+      .order('fecha', { ascending: false }),
+  );
+  const porUnidad = {};
+  for (const s of servicios) porUnidad[s.unidad_id] ??= s;
+  return porUnidad;
+}
+
 export const supabaseDatos = {
   listarUnidades: async () => {
     const unidades = await consulta(supabase.from('unidades').select(CAMPOS_UNIDAD).order('id'));
-    const reportes = await ultimosReportes(unidades.map((u) => u.id));
-    return unidades.map((u) => ({ ...u, ultimo_reporte: reportes[u.id] ?? null }));
+    const ids = unidades.map((u) => u.id);
+    const [reportes, servicios] = await Promise.all([ultimosReportes(ids), ultimosServicios(ids)]);
+    return unidades.map((u) => ({
+      ...u,
+      ultimo_reporte: reportes[u.id] ?? null,
+      ultimo_servicio: servicios[u.id] ?? null,
+    }));
   },
   obtenerUnidad: async (id) => {
     const [u] = await consulta(supabase.from('unidades').select(CAMPOS_UNIDAD).eq('id', id));
     if (!u) return null;
-    const reportes = await ultimosReportes([id]);
-    return { ...u, ultimo_reporte: reportes[id] ?? null };
+    const [reportes, servicios] = await Promise.all([
+      ultimosReportes([id]),
+      ultimosServicios([id]),
+    ]);
+    return { ...u, ultimo_reporte: reportes[id] ?? null, ultimo_servicio: servicios[id] ?? null };
   },
   catalogos: async () => ({
     codigos_falla: await consulta(supabase.from('codigos_falla').select('*')),
@@ -56,5 +77,9 @@ export const supabaseDatos = {
   guardarEvaluacion: async (evaluacion) => {
     const [e] = await consulta(supabase.from('evaluaciones').insert(evaluacion).select());
     return e;
+  },
+  guardarServicio: async (servicio) => {
+    const [s] = await consulta(supabase.from('servicios').insert(servicio).select());
+    return s;
   },
 };

@@ -5,6 +5,7 @@ import { datos } from '../data/index.js';
 import { costoDeEsperar } from '../rules/costos.js';
 import { compararPrioridad, evaluarUnidad, reporteGuardado } from '../rules/riesgo.js';
 import { ErrorApp } from '../utils/errores.js';
+import { servicioActual } from './taller.service.js';
 
 // Forma de cada unidad en GET /api/unidades (REQUERIMIENTOS 2.3).
 function resumen(unidad, evaluacion) {
@@ -15,6 +16,7 @@ function resumen(unidad, evaluacion) {
       ? { id: unidad.ruta.id, nombre: unidad.ruta.nombre, condicion: unidad.ruta.condicion }
       : null,
     estado_mantenimiento: unidad.estado_mantenimiento,
+    servicio_actual: servicioActual(unidad),
     costo_de_esperar: costoDeEsperar(evaluacion, costos),
     evaluacion,
   };

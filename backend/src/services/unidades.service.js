@@ -5,11 +5,15 @@ import { desgloseCosto } from '../rules/costos.js';
 import { candidatasReasignacion } from '../rules/reasignacion.js';
 import { validarUnidad } from '../rules/validacion.js';
 import { ErrorApp } from '../utils/errores.js';
+import { servicioActual } from './taller.service.js';
 import { evaluacionActual, evaluarFlota, evaluarTodas } from './evaluaciones.service.js';
 
+// `estado` acepta uno o varios separados por coma, por ejemplo 'programada,en_taller' para el taller.
 export async function listarFlota({ estado } = {}) {
   const flota = evaluarFlota(await datos.listarUnidades(), await datos.catalogos());
-  return estado ? flota.filter((u) => u.estado_mantenimiento === estado) : flota;
+  if (!estado) return flota;
+  const estados = String(estado).split(',');
+  return flota.filter((u) => estados.includes(u.estado_mantenimiento));
 }
 
 async function buscar(id) {
@@ -38,6 +42,7 @@ export async function obtenerDetalle(id) {
   const { codigos_falla, rutas } = await datos.catalogos();
   return {
     ...unidad,
+    servicio_actual: servicioActual(unidad),
     evaluacion,
     costo: desgloseCosto(evaluacion, costos),
     reasignacion: await reasignacionDe(unidad, evaluacion),
