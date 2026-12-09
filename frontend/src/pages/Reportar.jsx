@@ -1,6 +1,6 @@
 import { Layout, Tarjeta } from '../components/base';
 
-// Pendiente: chat del operador, captura con botones y Mis reportes. Guía: docs/tareas/reportar-y-agente.md.
+// Pendiente: chat del operador, captura con botones y Mis reportes. Guía: docs/tareas/ivy.md.
 export default function Reportar() {
   return (
     <Layout>

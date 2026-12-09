@@ -4,8 +4,8 @@ Cada guía dice qué construir, con qué archivos, qué contrato usar y cuándo 
 
 | Guía | Responsable | Rama sugerida |
 |---|---|---|
-| [Inicio y Centro de control de flota](inicio-y-flota.md) | Mariola | `feat/RF-34-inicio`, `feat/RF-19-flota` |
-| [Reportar y agente con Gemini](reportar-y-agente.md) | Ivy | `feat/RF-05-reportar`, `feat/RF-10-agente` |
+| [Mariola · Inicio y Centro de control de flota](mariola.md) | Mariola | `feat/RF-34-inicio`, `feat/RF-19-flota` |
+| [Ivy · Reportar y agente con Gemini](ivy.md) | Ivy | `feat/RF-05-reportar`, `feat/RF-10-agente`, `feat/RNF-07-botones` |
 
 Wireframes: https://claude.ai/artifact/FrJAC8Cfs4wRvpFNc3NBZK
 
