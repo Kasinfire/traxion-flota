@@ -361,6 +361,8 @@ Dirección de las dependencias: `routes → middlewares → controllers → agen
 | Cálculo de riesgo, costo y reasignación | `backend/src/rules/` | Calcular algo del riesgo en un controlador o en el frontend |
 | Orden de la tabla de flota | El backend (`GET /api/unidades` ya viene ordenado) | Volver a ordenar en el frontend |
 | Errores del backend | `backend/src/utils/errores.js` y `middlewares/errores.js` | `res.status(500).json(...)` a mano en cada ruta |
+| Datos de prueba | `backend/src/data/semilla.js` (de ahí salen la base en memoria, `seed.sql` y `flota_respaldo.json`) | Escribir las unidades a mano en otro archivo |
+| Lectura y escritura de datos | `backend/src/data/` (`FUENTE_DATOS=memoria` o `supabase`, misma interfaz) | Usar el cliente de Supabase fuera de `data/supabase.js` |
 | Pesos, umbrales, catálogos y palabras de S-02 | `backend/src/rules/config.js` | Números mágicos en `riesgo.js` |
 
 ```
@@ -388,14 +390,14 @@ traxion-flota/
 │   └── wireframes/
 │
 ├── supabase/
-│   ├── schema.sql
-│   └── seed.sql
+│   ├── schema.sql             # tablas y RLS, se corre una vez en el SQL Editor
+│   └── seed.sql               # generado con npm run seed, no se edita a mano
 │
 ├── backend/
-│   ├── package.json           # scripts dev, start, test, lint, respaldo
+│   ├── package.json           # scripts dev, start, test, lint, seed, respaldo
 │   ├── eslint.config.js
 │   ├── .env.example
-│   ├── scripts/generar_respaldo.js
+│   ├── scripts/               # generar_seed.js y generar_respaldo.js, ambos desde data/semilla.js
 │   ├── src/
 │   │   ├── server.js
 │   │   ├── app.js             # CORS, /health, rutas y manejo de errores
@@ -405,10 +407,11 @@ traxion-flota/
 │   │   ├── controllers/       # sesion, unidades, evaluaciones, agente
 │   │   ├── agent/             # agente.js, herramientas.js, prompts.js, plantilla.js
 │   │   ├── services/          # sesion, unidades, evaluaciones, reasignacion, taller
+│   │   ├── data/              # semilla.js (datos de prueba), memoria.js, supabase.js, index.js
 │   │   ├── rules/             # config, validacion, faltantes, riesgo, botones, costos, reasignacion
 │   │   └── utils/errores.js   # ErrorApp y manejar() para no repetir try/catch
 │   └── tests/
-│       ├── fixtures/
+│       ├── fixtures/unidades.js  # entradas de T-01 a T-12
 │       └── riesgo.test.js     # T-01 a T-12 y el caso con botones
 │
 └── frontend/
@@ -440,6 +443,10 @@ Qué cambió contra la v2 y por qué
 - Se agregaron `sesion.*` y `middlewares/auth.js`. La API ya tenía `/api/sesion` y RNF-11 pide revisar el perfil en el backend, pero no había dónde ponerlo.
 - El costo de esperar y la elección de candidata pasaron de `services/` a `rules/` como funciones puras, para probarlas sin Supabase.
 - `scripts/` pasó a `backend/scripts/`. En la raíz no hay `package.json`.
+- Se agregó `backend/src/data/`. Con `FUENTE_DATOS=memoria` (por defecto) el backend funciona sin llaves usando `semilla.js`, y se reinicia limpio cada vez que arranca. Con `FUENTE_DATOS=supabase` usa la base real. Los services no saben cuál es.
+- `unidades` tiene `datos_extra` (jsonb) para los datos por sistema de reglas 5.2 (balatas, aceite, presión, etc.).
+- El objeto del motor incluye `sistema_principal` (sistema del factor principal) para calcular el costo de esperar (reglas 13.1).
+- Los tokens de sesión se firman con `SESION_SECRETO` en el backend. La contraseña de demo de coordinación y taller es `SESION_CONTRASENA_DEMO`. Supabase Auth queda como siguiente paso.
 - El frontend suma las páginas `Inicio`, `Reportar` y `Taller`, la base compartida (`components/base/`, `lib/niveles.js`, `styles/tokens.css`) y los componentes `CapturaBotones` y `AvisoServidor`.
 - `frontend/.env.example` incluye `VITE_DEMO` (RNF-13).
 - `docs/tareas/` con una guía por tarea para que la IA de cada quien siga las mismas reglas.
