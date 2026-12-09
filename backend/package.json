@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "node --watch src/server.js",
@@ -12,7 +12,8 @@
     "test": "node --test",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "respaldo": "node scripts/generar_respaldo.js"
+    "respaldo": "node scripts/generar_respaldo.js",
+    "seed": "node scripts/generar_seed.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
