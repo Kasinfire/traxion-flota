@@ -56,11 +56,16 @@ const DOCS = `${REPO}/blob/main`;
 
 // Números de prueba de la demo (RNF-13): solo con VITE_DEMO=true. Llenan el campo, no entran solos.
 const DEMO = import.meta.env.VITE_DEMO === 'true';
+
 const ACCESOS_DEMO = [
   { numero: '40218', texto: 'Operador', clase: 'operador' },
   { numero: '10032', texto: 'Coordinación', clase: 'coordinacion' },
   { numero: '20511', texto: 'Taller', clase: 'taller' },
 ];
+
+const UNIDADES_DEMO = ['U-07', 'U-03', 'U-11'];
+
+const CONTRASENA_DEMO = 'demo1234';
 
 function PieInicio() {
   const pieRef = useRef(null);
@@ -249,27 +254,75 @@ export default function Inicio() {
               )}
             </form>
           </div>
-          {DEMO && !empleado && (
-            <div className="inicio-demo">
-              <p>Números de prueba</p>
-              <div className="inicio-accesos">
-                {ACCESOS_DEMO.map((a) => (
-                  <Boton
-                    key={a.numero}
-                    variante="secundario"
-                    className={`inicio-acceso ${a.clase}`}
-                    disabled={cargando}
-                    onClick={() => {
-                      setNumero(a.numero);
-                      setError('');
-                    }}
-                  >
-                    {a.numero} {a.texto}
-                  </Boton>
-                ))}
-              </div>
+          
+          {DEMO && (
+            <div className="inicio-demo" key={empleado ? 'datos-demo' : 'accesos-demo'}>
+
+              {!empleado ? (
+                <>
+                  <p>Números de prueba</p>
+
+                  <div className="inicio-accesos">
+                    {ACCESOS_DEMO.map((a) => (
+                      <Boton
+                        key={a.numero}
+                        variante="secundario"
+                        className={`inicio-acceso ${a.clase}`}
+                        disabled={cargando}
+                        onClick={() => {
+                          setNumero(a.numero);
+                          setError('');
+                        }}
+                      >
+                        {a.numero} {a.texto}
+                      </Boton>
+                    ))}
+                  </div>
+                </>
+              ) : operador ? (
+                <>
+                  <p>Unidades de prueba</p>
+
+                  <div className="inicio-accesos">
+                    {UNIDADES_DEMO.map((unidad) => (
+                      <Boton
+                        key={unidad}
+                        variante="secundario"
+                        className="inicio-acceso operador"
+                        disabled={cargando}
+                        onClick={() => {
+                          setDato(unidad);
+                          setError('');
+                        }}
+                      >
+                        {unidad}
+                      </Boton>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p>Contraseña de prueba</p>
+
+                  <div className="inicio-accesos">
+                    <Boton
+                      variante="secundario"
+                      className={`inicio-acceso ${empleado.perfil}`}
+                      disabled={cargando}
+                      onClick={() => {
+                        setDato(CONTRASENA_DEMO);
+                        setError('');
+                      }}
+                    >
+                      {CONTRASENA_DEMO}
+                    </Boton>
+                  </div>
+                </>
+              )}
+
             </div>
           )}
+
         </Tarjeta>
       </div>
     </Layout>
