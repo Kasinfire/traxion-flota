@@ -11,12 +11,16 @@ export default function Layout({
 }) {
   const encabezado = (
     <nav className="layout-nav" aria-label="Principal">
-      <Link to="/" className="layout-logo">
-        <Logo />
-        MILLA
-      </Link>
+      <div className="layout-marca">
+        <Link to="/" className="layout-logo">
+          <Logo />
+          MILLA
+        </Link>
 
-      {pantallaCompleta && <span className="inicio-eslogan">Anticipa. Opera. Avanza.</span>}
+        <span className="layout-eslogan">
+          Anticipa. Opera. Avanza.
+        </span>
+      </div>
 
       {navegacion ?? <span style={{ flex: 1 }} />}
       {usuario}

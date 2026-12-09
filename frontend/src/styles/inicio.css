@@ -75,15 +75,15 @@
   padding: var(--espacio-1) var(--espacio-3);
   min-height: var(--toque);
 }
-.inicio-acceso.operador {
+.inicio-accesos .inicio-acceso.operador {
   background: var(--marca-clara);
   color: var(--marca-oscura);
 }
-.inicio-acceso.coordinacion {
+.inicio-accesos .inicio-acceso.coordinacion {
   background: var(--violeta-fondo);
   color: var(--violeta-texto);
 }
-.inicio-acceso.taller {
+.inicio-accesos .inicio-acceso.taller {
   background: var(--amarillo-fondo);
   color: var(--amarillo-texto);
 }
@@ -339,34 +339,14 @@
   }
 }
 
-/* Eslogan de MILLA */
-.inicio-eslogan {
-  display: inline-flex;
-  align-items: center;
+/* Animación del eslogan en el inicio */
 
-  padding-left: 16px;
-  border-left: 1px solid var(--marca);
-
-  font-size: 0.85rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--marca);
-
+.inicio-hero .layout-eslogan {
   animation: inicioAparecer 0.8s ease-out 0.2s both;
 }
 
-/* Adaptación para dispositivos móviles */
-@media (max-width: 600px) {
-  .inicio-eslogan {
-    padding-left: 10px;
-    font-size: 0.7rem;
-    letter-spacing: 0;
-  }
-}
-
-/* Accesibilidad */
 @media (prefers-reduced-motion: reduce) {
-  .inicio-eslogan {
+  .inicio-hero .layout-eslogan {
     animation: none;
   }
 }
