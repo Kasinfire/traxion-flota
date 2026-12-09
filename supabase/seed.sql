@@ -36,9 +36,9 @@ insert into codigos_falla (codigo, sistema, descripcion, gravedad) values
 
 insert into unidades (id, tipo_unidad, marca, modelo, anio, km_totales, km_desde_servicio, intervalo_servicio_km, fecha_ultimo_servicio, fecha_lectura_codigos, eventos_bruscos_100km, ruta_id, estado_mantenimiento, cubre_ruta_de, datos_extra) values
   ('U-07', 'autobus', 'Volvo', '9700', 2019, 412000, 82000, 50000, '2026-03-02', '2026-12-08', 2, 'R-12', 'sin_accion', null, '{}'::jsonb),
-  ('U-03', 'autobus', 'Mercedes-Benz', 'Torino', 2021, 198000, 20000, 50000, '2026-09-20', '2026-12-08', 2, 'R-04', 'sin_accion', null, '{"fecha_cambio_balatas":"2026-08-15"}'::jsonb),
-  ('U-11', 'autobus', 'Scania', 'K410', 2020, 305000, 55000, 50000, '2026-06-11', '2026-12-08', 2, 'R-08', 'sin_accion', null, '{"presion_llantas":"95 psi","profundidad_dibujo":"5 mm"}'::jsonb),
-  ('U-05', 'autobus', 'Volvo', '9700', 2020, 290000, 70000, 50000, '2026-05-04', '2026-12-08', 2, 'R-02', 'sin_accion', null, '{"nivel_aceite":"normal","temperatura_operacion":"normal"}'::jsonb),
+  ('U-03', 'autobus', 'Mercedes-Benz', 'Torino', 2021, 198000, 20000, 50000, '2026-09-20', '2026-12-08', 2, 'R-04', 'programada', null, '{"fecha_cambio_balatas":"2026-08-15"}'::jsonb),
+  ('U-11', 'autobus', 'Scania', 'K410', 2020, 305000, 55000, 50000, '2026-06-11', '2026-12-08', 2, 'R-08', 'programada', null, '{"presion_llantas":"95 psi","profundidad_dibujo":"5 mm"}'::jsonb),
+  ('U-05', 'autobus', 'Volvo', '9700', 2020, 290000, 70000, 50000, '2026-05-04', '2026-12-08', 2, 'R-02', 'en_taller', null, '{"nivel_aceite":"normal","temperatura_operacion":"normal"}'::jsonb),
   ('U-14', 'autobus', 'Irizar', 'i6', 2021, 240000, 60000, 50000, '2026-06-01', '2026-12-08', 2, 'R-09', 'sin_accion', null, '{}'::jsonb),
   ('U-16', 'van', 'Mercedes-Benz', 'Sprinter', 2022, 96000, null, 50000, null, '2026-12-08', 2, null, 'sin_accion', null, '{}'::jsonb),
   ('U-09', 'autobus', 'Scania', 'K410', 2020, 335000, 85000, 50000, '2026-02-15', '2026-12-08', 2, 'R-15', 'sin_accion', null, '{}'::jsonb),
@@ -66,3 +66,11 @@ insert into reportes (unidad_id, numero_empleado, canal, texto_original, datos_e
   ('U-07', '40218', 'chat', 'tiene falla en frenos y vibra al frenar en la bajada', '{"sistema":"frenos","sintoma":"vibración al frenar","falla_en_tablero":true,"datos_extra":{"fecha_cambio_balatas":null}}'::jsonb, '[]'::jsonb, '2026-12-09T07:40:00-06:00'),
   ('U-03', '40218', 'chat', 'Hay olor a quemado cuando freno', '{"sistema":"frenos","sintoma":"olor a quemado al frenar"}'::jsonb, '[]'::jsonb, '2026-12-09T06:55:00-06:00'),
   ('U-11', '40218', 'botones', null, '{"sistema":"llantas","sintoma":"se va de lado"}'::jsonb, '[]'::jsonb, '2026-12-08T18:10:00-06:00');
+
+insert into agenda_taller (unidad_id, fecha_programada, bahia, hora_inicio, duracion_horas, indicaciones, estado, programado_por) values
+  ('U-05', (now() at time zone 'America/Mexico_City')::date, '2', '08:00', 4, 'Revisar código P0520 del sensor de presión de aceite.', 'programada', '10032'),
+  ('U-03', (now() at time zone 'America/Mexico_City')::date, '1', '12:30', 3, 'Olor a quemado al frenar. Revisar balatas y temperatura de discos.', 'programada', '10032'),
+  ('U-11', (now() at time zone 'America/Mexico_City')::date, '3', '16:00', 2, 'Código C0750 y se va de lado. Revisar presión y alineación.', 'programada', '10032');
+
+insert into servicios (unidad_id, numero_empleado, codigo_confirmado, alerta_correcta, hallazgos, costos, costo_real, fecha) values
+  ('U-05', '20511', 'P0520', 'si', 'Sensor de presión de aceite dañado, se cambió. Filtro de aceite saturado.', '[{"concepto":"Sensor de presión de aceite","monto":2400},{"concepto":"Filtro y aceite","monto":3100},{"concepto":"Mano de obra (2 h)","monto":1200}]'::jsonb, 6700, now() - interval '20 minutes');

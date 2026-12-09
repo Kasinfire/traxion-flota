@@ -82,4 +82,39 @@ export const supabaseDatos = {
     const [s] = await consulta(supabase.from('servicios').insert(servicio).select());
     return s;
   },
+  actualizarServicio: async (id, cambios) => {
+    const [s] = await consulta(supabase.from('servicios').update(cambios).eq('id', id).select());
+    return s ?? null;
+  },
+  desactivarCodigos: async (unidad_id) => {
+    await consulta(
+      supabase.from('unidad_codigos').update({ activo: false }).eq('unidad_id', unidad_id),
+    );
+  },
+  agregarCodigo: async (unidad_id, codigo, fecha_detectado) => {
+    const [ya] = await consulta(
+      supabase.from('unidad_codigos').select('*').match({ unidad_id, codigo, activo: true }),
+    );
+    if (ya) return ya;
+    const [c] = await consulta(
+      supabase.from('unidad_codigos').insert({ unidad_id, codigo, fecha_detectado }).select(),
+    );
+    return c;
+  },
+  listarAgenda: async ({ fecha, unidad_id } = {}) => {
+    let q = supabase.from('agenda_taller').select('*');
+    if (fecha) q = q.eq('fecha_programada', fecha);
+    if (unidad_id) q = q.eq('unidad_id', unidad_id);
+    return consulta(q.order('fecha_programada').order('hora_inicio'));
+  },
+  guardarAgenda: async (cita) => {
+    const [a] = await consulta(supabase.from('agenda_taller').insert(cita).select());
+    return a;
+  },
+  actualizarAgenda: async (id, cambios) => {
+    const [a] = await consulta(
+      supabase.from('agenda_taller').update(cambios).eq('id', id).select(),
+    );
+    return a ?? null;
+  },
 };

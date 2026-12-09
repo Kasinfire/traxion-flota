@@ -14,6 +14,7 @@
 //   - datos_extra: un campo en null significa "No sé"
 // catalogos: { codigos_falla: [{ codigo, sistema, descripcion, gravedad }] }
 
+import { hoyFlota } from '../utils/fechas.js';
 import {
   ACCION,
   ANTIGUEDAD_LIMITE_ANIOS,
@@ -340,6 +341,17 @@ export function evaluarUnidad(unidad, reporte = null, catalogos = {}, hoy = new 
 // Un reporte guardado tiene el texto aparte; el motor lo recibe junto con los datos extraídos.
 export const reporteGuardado = (r) =>
   r ? { texto_original: r.texto_original ?? null, ...(r.datos_extraidos ?? {}) } : null;
+
+// El último reporte cuenta solo si es posterior al último servicio (reglas 13.3): al liberar la
+// unidad, lo que reportó el operador antes de la reparación ya no pesa.
+export function reporteVigente(unidad) {
+  const r = unidad.ultimo_reporte;
+  if (!r) return null;
+  if (unidad.fecha_ultimo_servicio && hoyFlota(new Date(r.fecha)) <= unidad.fecha_ultimo_servicio) {
+    return null;
+  }
+  return reporteGuardado(r);
+}
 
 // Reglas 10.1: seguridad primero, luego nivel, puntaje y confianza baja antes que alta.
 const ORDEN_CONFIANZA = { baja: 0, media: 1, alta: 2 };

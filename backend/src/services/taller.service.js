@@ -9,7 +9,7 @@ const ALERTA = ['si', 'en_parte', 'no'];
 // servicio registrado. Cuando coordinación libere la unidad (reglas 13.3) deja de contar.
 export function servicioActual(unidad) {
   const s = unidad.ultimo_servicio;
-  if (!s || !ESTADOS_ORDEN.includes(unidad.estado_mantenimiento)) return null;
+  if (!s || s.devuelto_en || !ESTADOS_ORDEN.includes(unidad.estado_mantenimiento)) return null;
   if (unidad.fecha_ultimo_servicio && s.fecha.slice(0, 10) <= unidad.fecha_ultimo_servicio)
     return null;
   return s;

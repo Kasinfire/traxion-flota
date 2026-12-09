@@ -82,8 +82,11 @@ create table if not exists agenda_taller (
   evaluacion_id bigint references evaluaciones (id),
   fecha_programada date not null,
   bahia text,
+  hora_inicio text,
+  duracion_horas numeric,
   indicaciones text,
-  estado text not null default 'programada'
+  programado_por text references empleados (numero_empleado),
+  estado text not null default 'programada' check (estado in ('programada', 'terminada', 'cancelada'))
 );
 
 create table if not exists servicios (
@@ -96,6 +99,9 @@ create table if not exists servicios (
   hallazgos text,
   costos jsonb not null default '[]',
   costo_real numeric,
+  -- Coordinación lo regresó al taller con un comentario (reglas 13.3). El taller envía uno nuevo.
+  devuelto_en timestamptz,
+  comentario_devolucion text,
   fecha timestamptz not null default now()
 );
 

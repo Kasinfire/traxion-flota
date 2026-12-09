@@ -1,4 +1,5 @@
 // Coordina unidades.service y reasignacion.service. Sin lógica de riesgo aquí.
+import * as agenda from '../services/agenda.service.js';
 import { reasignar as aplicarReasignacion } from '../services/reasignacion.service.js';
 import { registrarServicio } from '../services/taller.service.js';
 import * as unidades from '../services/unidades.service.js';
@@ -34,3 +35,19 @@ export const servicio = async (req, res) => {
   await registrarServicio(id, req.body ?? {}, req.sesion.numero);
   res.status(201).json(await unidades.obtenerDetalle(id));
 };
+
+// Agenda del taller (reglas 13.4): programa la unidad en una bahía y una hora.
+export const programar = async (req, res) => {
+  const id = idDe(req);
+  const unidad = await unidades.buscarUnidad(id);
+  await agenda.programar(unidad, req.body ?? {}, req.sesion.numero);
+  res.status(201).json(await unidades.obtenerDetalle(id));
+};
+
+// Reglas 13.3: coordinación libera la unidad o regresa el resultado al taller con un comentario.
+export const liberar = async (req, res) => res.json(await unidades.liberar(idDe(req)));
+export const regresar = async (req, res) =>
+  res.json(await unidades.regresarAlTaller(idDe(req), req.body?.comentario));
+
+export const agendaDelDia = async (req, res) =>
+  res.json(await agenda.agendaDelDia(req.query.fecha || undefined));

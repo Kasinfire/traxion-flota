@@ -13,7 +13,9 @@ export function calcularFaltantes({ unidad, reporte, codigos, sistemasInvolucrad
   const extra = [];
   if (codigos.some((c) => c.gravedad === 'desconocida')) extra.push('codigo_exacto');
 
-  const datos = { ...(unidad.datos_extra ?? {}), ...(reporte?.datos_extra ?? {}) };
+  // Un "no sé" del reporte (null) no borra el dato que coordinación capturó después en la unidad.
+  const delReporte = Object.entries(reporte?.datos_extra ?? {}).filter(([, v]) => !sinDato(v));
+  const datos = { ...(unidad.datos_extra ?? {}), ...Object.fromEntries(delReporte) };
   for (const sistema of sistemasInvolucrados) {
     for (const campo of DATOS_EXTRA[sistema] ?? []) {
       if (sinDato(datos[campo])) extra.push(campo);
