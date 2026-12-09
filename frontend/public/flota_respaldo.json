@@ -1,1 +1,409 @@
-[]
+[
+  {
+    "id": "U-07",
+    "tipo_unidad": "autobus",
+    "ruta": {
+      "id": "R-12",
+      "nombre": "Ruta 12",
+      "condicion": "sierra"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": 63000,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-07",
+      "puntaje_base": 95,
+      "multiplicador": 1.3,
+      "puntaje": 100,
+      "nivel_por_puntaje": "rojo",
+      "nivel": "rojo",
+      "accion": "intervenir",
+      "urgencia": "Inmediata · no vuelve a ruta hasta inspección",
+      "urgencia_nivel": "inmediata",
+      "regla_seguridad": "S-03",
+      "reglas_piso_aplicadas": [],
+      "factores": [
+        {
+          "id": "P-04",
+          "descripcion": "Falla en frenos sin código exacto (se toma como gravedad alta)",
+          "puntos": 35
+        },
+        {
+          "id": "P-03",
+          "descripcion": "Servicio muy vencido, 82,000 km con intervalo de 50,000 (K = 1.64)",
+          "puntos": 30
+        },
+        {
+          "id": "P-06",
+          "descripcion": "Síntoma reportado: vibración al frenar",
+          "puntos": 20
+        },
+        {
+          "id": "P-07",
+          "descripcion": "El síntoma coincide con la falla de frenos",
+          "puntos": 10
+        }
+      ],
+      "factor_principal": "S-03",
+      "faltantes": [
+        "codigo_exacto",
+        "fecha_cambio_balatas"
+      ],
+      "confianza": "baja",
+      "supuestos": [
+        "Falla de frenos sin gravedad confirmada, se tomó como alta"
+      ]
+    }
+  },
+  {
+    "id": "U-03",
+    "tipo_unidad": "autobus",
+    "ruta": {
+      "id": "R-04",
+      "nombre": "Ruta 4",
+      "condicion": "ciudad"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": 63000,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-03",
+      "puntaje_base": 20,
+      "multiplicador": 1.0,
+      "puntaje": 20,
+      "nivel_por_puntaje": "verde",
+      "nivel": "rojo",
+      "accion": "intervenir",
+      "urgencia": "Inmediata · no vuelve a ruta hasta inspección",
+      "urgencia_nivel": "inmediata",
+      "regla_seguridad": "S-02",
+      "reglas_piso_aplicadas": [
+        "F-03"
+      ],
+      "factores": [
+        {
+          "id": "P-06",
+          "descripcion": "Síntoma reportado: olor a quemado al frenar",
+          "puntos": 20
+        }
+      ],
+      "factor_principal": "S-02",
+      "faltantes": [],
+      "confianza": "alta",
+      "supuestos": []
+    }
+  },
+  {
+    "id": "U-11",
+    "tipo_unidad": "autobus",
+    "ruta": {
+      "id": "R-08",
+      "nombre": "Ruta 8",
+      "condicion": "carretera"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": 24000,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-11",
+      "puntaje_base": 65,
+      "multiplicador": 1.1,
+      "puntaje": 72,
+      "nivel_por_puntaje": "rojo",
+      "nivel": "rojo",
+      "accion": "intervenir",
+      "urgencia": "En 24 a 48 horas · no sale a ruta de sierra ni carga pesada",
+      "urgencia_nivel": "alta",
+      "regla_seguridad": null,
+      "reglas_piso_aplicadas": [],
+      "factores": [
+        {
+          "id": "P-04",
+          "descripcion": "Código C0750 en llantas, gravedad media",
+          "puntos": 20
+        },
+        {
+          "id": "P-06",
+          "descripcion": "Síntoma reportado: se va de lado",
+          "puntos": 20
+        },
+        {
+          "id": "P-02",
+          "descripcion": "Servicio vencido, 55,000 km con intervalo de 50,000 (K = 1.10)",
+          "puntos": 15
+        },
+        {
+          "id": "P-07",
+          "descripcion": "El síntoma coincide con el código de llantas",
+          "puntos": 10
+        }
+      ],
+      "factor_principal": "P-04",
+      "faltantes": [],
+      "confianza": "alta",
+      "supuestos": []
+    }
+  },
+  {
+    "id": "U-05",
+    "tipo_unidad": "autobus",
+    "ruta": {
+      "id": "R-02",
+      "nombre": "Ruta 2",
+      "condicion": "ciudad"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": 150000,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-05",
+      "puntaje_base": 50,
+      "multiplicador": 1.0,
+      "puntaje": 50,
+      "nivel_por_puntaje": "amarillo",
+      "nivel": "amarillo",
+      "accion": "revisar",
+      "urgencia": "En los próximos 7 días",
+      "urgencia_nivel": "media",
+      "regla_seguridad": null,
+      "reglas_piso_aplicadas": [],
+      "factores": [
+        {
+          "id": "P-04",
+          "descripcion": "Código P0520 en motor, gravedad alta",
+          "puntos": 35
+        },
+        {
+          "id": "P-02",
+          "descripcion": "Servicio vencido, 70,000 km con intervalo de 50,000 (K = 1.40)",
+          "puntos": 15
+        }
+      ],
+      "factor_principal": "P-04",
+      "faltantes": [],
+      "confianza": "alta",
+      "supuestos": []
+    }
+  },
+  {
+    "id": "U-14",
+    "tipo_unidad": "autobus",
+    "ruta": {
+      "id": "R-09",
+      "nombre": "Ruta 9",
+      "condicion": "carretera"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": 150000,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-14",
+      "puntaje_base": 35,
+      "multiplicador": 1.1,
+      "puntaje": 39,
+      "nivel_por_puntaje": "verde",
+      "nivel": "amarillo",
+      "accion": "revisar",
+      "urgencia": "En los próximos 7 días",
+      "urgencia_nivel": "media",
+      "regla_seguridad": null,
+      "reglas_piso_aplicadas": [
+        "F-01",
+        "F-02"
+      ],
+      "factores": [
+        {
+          "id": "P-04",
+          "descripcion": "Código P0300 en motor, gravedad media",
+          "puntos": 20
+        },
+        {
+          "id": "P-02",
+          "descripcion": "Servicio vencido, 60,000 km con intervalo de 50,000 (K = 1.20)",
+          "puntos": 15
+        }
+      ],
+      "factor_principal": "P-04",
+      "faltantes": [
+        "nivel_aceite",
+        "temperatura_operacion"
+      ],
+      "confianza": "baja",
+      "supuestos": []
+    }
+  },
+  {
+    "id": "U-16",
+    "tipo_unidad": "van",
+    "ruta": null,
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": 52000,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-16",
+      "puntaje_base": 30,
+      "multiplicador": 1.3,
+      "puntaje": 39,
+      "nivel_por_puntaje": "verde",
+      "nivel": "amarillo",
+      "accion": "revisar",
+      "urgencia": "En los próximos 7 días",
+      "urgencia_nivel": "media",
+      "regla_seguridad": null,
+      "reglas_piso_aplicadas": [
+        "F-02"
+      ],
+      "factores": [
+        {
+          "id": "P-03",
+          "descripcion": "Kilometraje desde el servicio desconocido (se asume muy vencido)",
+          "puntos": 30
+        }
+      ],
+      "factor_principal": "P-03",
+      "faltantes": [
+        "km_desde_servicio",
+        "condicion_ruta"
+      ],
+      "confianza": "baja",
+      "supuestos": [
+        "Km desde el servicio desconocido, se tomó como servicio muy vencido",
+        "Ruta desconocida, se usó el multiplicador ×1.3"
+      ]
+    }
+  },
+  {
+    "id": "U-09",
+    "tipo_unidad": "autobus",
+    "ruta": {
+      "id": "R-15",
+      "nombre": "Ruta 15",
+      "condicion": "sierra"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": 52000,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-09",
+      "puntaje_base": 30,
+      "multiplicador": 1.3,
+      "puntaje": 39,
+      "nivel_por_puntaje": "verde",
+      "nivel": "amarillo",
+      "accion": "revisar",
+      "urgencia": "En los próximos 7 días",
+      "urgencia_nivel": "media",
+      "regla_seguridad": null,
+      "reglas_piso_aplicadas": [
+        "F-01"
+      ],
+      "factores": [
+        {
+          "id": "P-03",
+          "descripcion": "Servicio muy vencido, 85,000 km con intervalo de 50,000 (K = 1.70)",
+          "puntos": 30
+        }
+      ],
+      "factor_principal": "P-03",
+      "faltantes": [],
+      "confianza": "alta",
+      "supuestos": []
+    }
+  },
+  {
+    "id": "U-02",
+    "tipo_unidad": "autobus",
+    "ruta": {
+      "id": "R-01",
+      "nombre": "Ruta 1",
+      "condicion": "ciudad"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": 52000,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-02",
+      "puntaje_base": 0,
+      "multiplicador": 1.0,
+      "puntaje": 0,
+      "nivel_por_puntaje": "verde",
+      "nivel": "amarillo",
+      "accion": "revisar",
+      "urgencia": "En los próximos 7 días",
+      "urgencia_nivel": "media",
+      "regla_seguridad": null,
+      "reglas_piso_aplicadas": [
+        "F-02"
+      ],
+      "factores": [],
+      "factor_principal": null,
+      "faltantes": [
+        "codigos_activos"
+      ],
+      "confianza": "baja",
+      "supuestos": [
+        "Sin lectura de códigos: no se sabe si tiene fallas"
+      ]
+    }
+  },
+  {
+    "id": "U-12",
+    "tipo_unidad": "autobus",
+    "ruta": {
+      "id": "R-05",
+      "nombre": "Ruta 5",
+      "condicion": "ciudad"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": null,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-12",
+      "puntaje_base": 0,
+      "multiplicador": 1.0,
+      "puntaje": 0,
+      "nivel_por_puntaje": "verde",
+      "nivel": "verde",
+      "accion": "mantener",
+      "urgencia": "Siguiente servicio programado",
+      "urgencia_nivel": "baja",
+      "regla_seguridad": null,
+      "reglas_piso_aplicadas": [],
+      "factores": [],
+      "factor_principal": null,
+      "faltantes": [],
+      "confianza": "alta",
+      "supuestos": []
+    }
+  },
+  {
+    "id": "U-01",
+    "tipo_unidad": "autobus",
+    "ruta": {
+      "id": "R-03",
+      "nombre": "Ruta 3",
+      "condicion": "ciudad"
+    },
+    "estado_mantenimiento": "sin_accion",
+    "costo_de_esperar": null,
+    "evaluacion": {
+      "version_reglas": "2.0",
+      "unidad_id": "U-01",
+      "puntaje_base": 0,
+      "multiplicador": 1.0,
+      "puntaje": 0,
+      "nivel_por_puntaje": "verde",
+      "nivel": "verde",
+      "accion": "mantener",
+      "urgencia": "Siguiente servicio programado",
+      "urgencia_nivel": "baja",
+      "regla_seguridad": null,
+      "reglas_piso_aplicadas": [],
+      "factores": [],
+      "factor_principal": null,
+      "faltantes": [],
+      "confianza": "alta",
+      "supuestos": []
+    }
+  }
+]
