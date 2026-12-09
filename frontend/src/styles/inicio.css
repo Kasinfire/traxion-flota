@@ -370,3 +370,13 @@
     animation: none;
   }
 }
+
+.inicio-demo {
+  animation: inicioAparecer 0.4s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inicio-demo {
+    animation: none;
+  }
+}
