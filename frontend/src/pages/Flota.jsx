@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Boton, Tarjeta } from '../components/base';
 import Aviso from '../components/Aviso.jsx';
 import AvisoServidor from '../components/AvisoServidor.jsx';
-import Indicadores, { CostoFlota } from '../components/Indicadores.jsx';
+import Indicadores from '../components/Indicadores.jsx';
 import LayoutCoordinacion from '../components/LayoutCoordinacion.jsx';
 import TablaFlota from '../components/TablaFlota.jsx';
 import FaltanDatos from '../components/flota/FaltanDatos.jsx';
@@ -12,7 +12,6 @@ import TallerHoy from '../components/flota/TallerHoy.jsx';
 import CapturarDato from '../components/modales/CapturarDato.jsx';
 import useSesion from '../hooks/useSesion.js';
 import useUnidades from '../hooks/useUnidades.js';
-import { requiereAtencion } from '../lib/flota.js';
 import { NIVEL_NOMBRE } from '../lib/niveles.js';
 import { api } from '../services/api.js';
 import '../styles/flota.css';
@@ -135,16 +134,29 @@ export default function Flota() {
         </form>
       </header>
 
+      
       {flota && (
         <div className="bento">
-          <CostoFlota flota={flota.filter(requiereAtencion)} />
           <Indicadores flota={flota} />
-          <PanelUnidad unidad={seleccionada} />
-          <TablaFlota flota={flota} seleccionada={seleccionada?.id} onSeleccionar={setElegida} />
+
           <TallerHoy agenda={agenda} flota={flota} />
-          <FaltanDatos flota={flota} onCapturar={setCapturar} soloLectura={respaldo} />
+
+          <FaltanDatos
+            flota={flota}
+            onCapturar={setCapturar}
+            soloLectura={respaldo}
+          />
+
+          <TablaFlota
+            flota={flota}
+            seleccionada={seleccionada?.id}
+            onSeleccionar={setElegida}
+          />
+
+          <PanelUnidad unidad={seleccionada} />
         </div>
       )}
+
 
       {capturar && (
         <CapturarDato
