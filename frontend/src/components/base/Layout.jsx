@@ -13,6 +13,12 @@ export default function Layout({
         MILLA
       </Link>
 
+      {pantallaCompleta && (
+        <span className="inicio-eslogan">
+          Anticipa. Opera. Avanza.
+        </span>
+      )}
+
       <span style={{ flex: 1 }} />
       {usuario}
     </nav>
