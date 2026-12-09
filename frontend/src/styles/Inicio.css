@@ -57,3 +57,163 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* ==========================================
+   ANIMACIONES DE INICIO
+   ========================================== */
+
+/* Aparición gradual desde abajo */
+@keyframes inicioAparecer {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Entrada inicial del autobús */
+@keyframes inicioConducir {
+  from {
+    opacity: 0;
+    transform: translateX(-70px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Rotación de las ruedas */
+@keyframes inicioGirarRueda {
+  from {
+    transform: rotate(-360deg);
+  }
+
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+/* Logo superior */
+.inicio-hero .layout-logo {
+  animation: inicioAparecer 0.6s ease-out both;
+}
+
+/* Título */
+.inicio-presentacion h1 {
+  animation: inicioAparecer 0.8s ease-out 0.15s both;
+}
+
+/* Descripción */
+.inicio-presentacion p {
+  animation: inicioAparecer 0.8s ease-out 0.30s both;
+}
+
+/* Autobús */
+.inicio-autobus {
+  animation: inicioConducir 1.4s ease-out 0.35s both;
+}
+
+/* Ruedas del autobús */
+.inicio-rueda {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: inicioGirarRueda 1.4s ease-out 0.35s both;
+}
+
+/* Tarjeta del login */
+.inicio-login {
+  animation: inicioAparecer 0.9s ease-out 0.45s both;
+}
+
+/* Cambio de etapa del formulario */
+.inicio-etapa {
+  animation: inicioAparecer 0.35s ease-out both;
+}
+
+/* Transiciones de botones */
+.inicio-form button {
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.inicio-form button:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+.inicio-form button:not(:disabled):active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ==========================================
+   APARICIÓN DEL FOOTER AL HACER SCROLL
+   ========================================== */
+
+.inicio-pie-columnas > section,
+.inicio-copyright {
+  opacity: 0;
+  transform: translateY(20px);
+
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+
+.inicio-pie.inicio-visible .inicio-pie-columnas > section,
+.inicio-pie.inicio-visible .inicio-copyright {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Aparición escalonada de las columnas */
+.inicio-pie-columnas > section:nth-child(1) {
+  transition-delay: 0.1s;
+}
+
+.inicio-pie-columnas > section:nth-child(2) {
+  transition-delay: 0.2s;
+}
+
+.inicio-pie-columnas > section:nth-child(3) {
+  transition-delay: 0.3s;
+}
+
+.inicio-pie-columnas > section:nth-child(4) {
+  transition-delay: 0.4s;
+}
+
+.inicio-copyright {
+  transition-delay: 0.5s;
+}
+
+/* Accesibilidad: respetar movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .inicio-hero .layout-logo,
+  .inicio-presentacion h1,
+  .inicio-presentacion p,
+  .inicio-autobus,
+  .inicio-rueda,
+  .inicio-login,
+  .inicio-etapa {
+    animation: none;
+  }
+
+  .inicio-form button {
+    transition: none;
+  }
+
+  .inicio-pie-columnas > section,
+  .inicio-copyright {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,5 +1,5 @@
 import '../styles/Inicio.css';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout, Tarjeta, Campo, Boton } from '../components/base';
 import { api } from '../services/api';
@@ -72,7 +72,7 @@ function Autobus() {
 
       {/* Ruedas */}
       {[64, 240].map((x) => (
-        <g key={x}>
+        <g key={x} className="inicio-rueda">
           <circle
             cx={x}
             cy="103"
@@ -85,23 +85,101 @@ function Autobus() {
             r="7"
             fill="var(--sin-dato)"
           />
+          <path
+            d={`M${x} 98V108 M${x - 5} 103H${x + 5}`}
+            stroke="var(--tinta)"
+            strokeWidth="1.5"
+          />
         </g>
       ))}
     </svg>
   );
 }
 
+
 function PieInicio() {
-  return <footer className="inicio-pie">
-    <div className="inicio-pie-columnas">
-      <section><strong>/// MILLA</strong><p>Mantenimiento de flota basado en riesgo.<br />Hecho para el Bécalos Traxión Tech Challenge 2026, Eje 3.</p></section>
-      <section><strong>Cómo funciona</strong><span>Cómo decide MILLA</span><span>Reglas de riesgo v2.0</span><span>Si algo falla</span></section>
-      <section><strong>Proyecto</strong><a href="https://github.com/Kasinfire/traxion-flota" target="_blank" rel="noreferrer">Repositorio en GitHub</a><span>Documentación</span><span>Equipo</span></section>
-      <section><strong>Ayuda</strong><span>Cómo probar en 1 minuto</span><span>Aviso de privacidad</span><span>Contacto</span></section>
-    </div>
-    <div className="inicio-copyright">© 2026 MILLA</div>
-  </footer>;
+  const pieRef = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const elemento = pieRef.current;
+
+    if (!elemento) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      {
+        threshold: 0.1,
+      }
+    );
+
+    observer.observe(elemento);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <footer
+      ref={pieRef}
+      className={`inicio-pie ${
+        visible ? 'inicio-visible' : ''
+      }`}
+    >
+      <div className="inicio-pie-columnas">
+
+        <section>
+          <strong>/// MILLA</strong>
+          <p>
+            Mantenimiento de flota basado en riesgo.
+            <br />
+            Hecho para el Bécalos Traxión Tech
+            Challenge 2026, Eje 3.
+          </p>
+        </section>
+
+        <section>
+          <strong>Cómo funciona</strong>
+          <span>Cómo decide MILLA</span>
+          <span>Reglas de riesgo v2.0</span>
+          <span>Si algo falla</span>
+        </section>
+
+        <section>
+          <strong>Proyecto</strong>
+
+          <a
+            href="https://github.com/Kasinfire/traxion-flota"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Repositorio en GitHub
+          </a>
+
+          <span>Documentación</span>
+          <span>Equipo</span>
+        </section>
+
+        <section>
+          <strong>Ayuda</strong>
+          <span>Cómo probar en 1 minuto</span>
+          <span>Aviso de privacidad</span>
+          <span>Contacto</span>
+        </section>
+
+      </div>
+
+      <div className="inicio-copyright">
+        © 2026 MILLA
+      </div>
+    </footer>
+  );
 }
+
 
 export default function Inicio() {
   const navigate = useNavigate();
@@ -149,6 +227,10 @@ export default function Inicio() {
         <Autobus />
       </section>
       <Tarjeta className="inicio-login">
+        <div
+          className="inicio-etapa"
+          key={empleado ? 'credenciales' : 'identificacion'}
+        ></div>
         <h2>{empleado ? `Hola, ${empleado.nombre}` : 'Entrar a MILLA'}</h2>
         {empleado && (
           <p className="inicio-subtitulo">
