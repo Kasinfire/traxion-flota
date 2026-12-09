@@ -5,7 +5,8 @@ import { compararPrioridad, evaluarUnidad } from '../src/rules/riesgo.js';
 import { costoDeEsperar } from '../src/rules/costos.js';
 import { ErrorApp } from '../src/utils/errores.js';
 import { CATALOGOS, HOY, codigo, ruta, unidad } from './fixtures/unidades.js';
-import { evaluarFlota } from '../src/services/evaluaciones.service.js';
+import { evaluarFlota, evaluarTodas } from '../src/services/evaluaciones.service.js';
+import { candidatasReasignacion } from '../src/rules/reasignacion.js';
 import { datos } from '../src/data/index.js';
 import costos from '../src/config/costos.json' with { type: 'json' };
 
@@ -211,6 +212,28 @@ test('Flota de la demo: orden y totales de los wireframes', async () => {
     flota.reduce((s, u) => s + (u.costo_de_esperar ?? 0), 0),
     606000,
   );
+});
+
+test('Reasignación: U-07 en sierra la cubre un autobús verde de ciudad (reglas 13.2)', async () => {
+  const catalogos = await datos.catalogos();
+  const flota = evaluarTodas(await datos.listarUnidades(), catalogos, HOY);
+  const r = candidatasReasignacion(
+    flota.find((f) => f.unidad.id === 'U-07'),
+    flota,
+    catalogos,
+    HOY,
+  );
+  assert.equal(r.aplica, true);
+  assert.equal(r.sugerida, 'U-12');
+  assert.ok(r.candidatas.every((c) => c.nivel_proyectado === 'verde'));
+  assert.ok(!r.candidatas.some((c) => ['U-13', 'U-06', 'U-10'].includes(c.id)));
+  const u11 = candidatasReasignacion(
+    flota.find((f) => f.unidad.id === 'U-11'),
+    flota,
+    catalogos,
+    HOY,
+  );
+  assert.equal(u11.aplica, false);
 });
 
 test.todo('Botones: frenos + vibración + falla en tablero activa S-03 (reglas 5.5)');
