@@ -79,8 +79,8 @@ Todo el proyecto se hace sin pagar y sin meter tarjeta.
 | Groq | Capa gratuita sin tarjeta (opcional) | Si se pasa del límite regresa error 429, no cobra |
 | Supabase | Plan gratuito | Pausa proyectos con poca actividad durante una semana, no nos afecta en 3 días |
 | Vercel | Plan Hobby | — |
-| Render | Plan gratuito | El backend se "duerme" sin uso. Mensaje de "despertando el servidor" en el frontend, respaldo estático y abrir `/health` unos minutos antes de presentar |
-| GitHub | Repo público | — |
+| Render | Plan gratuito | El backend se "duerme" sin uso. Ping programado con GitHub Actions y mensaje de "despertando el servidor" en el frontend |
+| GitHub | Repo público | GitHub Actions es gratis en repos públicos |
 
 ### 2.2 Manejo de la IA
 
@@ -97,7 +97,7 @@ Todo el proyecto se hace sin pagar y sin meter tarjeta.
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| GET | `/health` | Responde `{ ok: true }`. Sirve para revisar el deploy y para despertar a Render antes de la demo |
+| GET | `/health` | Responde `{ ok: true }`. Sirve para revisar el deploy y para el ping que despierta a Render |
 | GET | `/api/unidades` | Flota con su evaluación actual, ya ordenada por prioridad (ver 3.4) |
 | GET | `/api/unidades/:id` | Detalle de la unidad, su último reporte, su evaluación y los catálogos que necesita el frontend |
 | PATCH | `/api/unidades/:id` | Corrige datos de la unidad desde la tarjeta editable. Valida y vuelve a evaluar |
@@ -373,7 +373,10 @@ traxion-flota/
 ├── .prettierrc                # un solo formato para backend y frontend
 ├── .github/
 │   ├── pull_request_template.md
-│   └── ISSUE_TEMPLATE/requerimiento.md
+│   ├── ISSUE_TEMPLATE/requerimiento.md
+│   └── workflows/
+│       ├── despertar-backend.yml  # ping a Render cada 10 min (secreto BACKEND_URL)
+│       └── pruebas.yml            # npm test del backend en cada PR
 │
 ├── docs/
 │   ├── reglas_de_riesgo.md
@@ -440,7 +443,7 @@ Qué cambió contra la v2 y por qué
 - El frontend suma las páginas `Inicio`, `Reportar` y `Taller`, la base compartida (`components/base/`, `lib/niveles.js`, `styles/tokens.css`) y los componentes `CapturaBotones` y `AvisoServidor`.
 - `frontend/.env.example` incluye `VITE_DEMO` (RNF-13).
 - `docs/tareas/` con una guía por tarea para que la IA de cada quien siga las mismas reglas.
-- Pruebas: solo `riesgo.test.js` (RNF-08), que cada quien corre con `npm test` antes de su PR. No hay pruebas de frontend ni GitHub Actions: en un hackatón no compensan.
+- Pruebas: solo `riesgo.test.js` (RNF-08) y un workflow que la corre en cada PR. No hay pruebas de frontend: en un hackatón no compensan.
 
 ---
 
@@ -490,7 +493,7 @@ Un issue pasa a Hecho cuando
 |---|---|
 | 1 · Backend y datos | `backend/src/rules`, `services`, `middlewares`, endpoints, `supabase/`, pruebas, `backend/scripts/` |
 | 2 · Agente de IA | `backend/src/agent`, prompts, plantilla de respaldo, `rules/botones.js` con su prueba, `BITACORA_IA.md` |
-| 3 · Frontend y UX | `frontend/`, `docs/ux.md`, wireframes, deploy |
+| 3 · Frontend y UX | `frontend/`, `docs/ux.md`, wireframes, deploy, ping de Render |
 | Las tres | README, documento ejecutivo y presentación |
 
 Hoy en la noche las tres acuerdan el objeto de salida del motor (`docs/reglas_de_riesgo.md`, sección 11). Es el contrato que une backend, agente y frontend. Mientras el motor no esté listo, frontend y agente trabajan con ese objeto escrito a mano.
@@ -607,7 +610,7 @@ Siguientes pasos que mencionamos en el README y el pitch
 |---|---|---|
 | Querer hacer todo | Llegamos al jueves con todo al 70% | Orden de recorte (8.7) y código congelado a las 9 am |
 | Gemini da 429 o tarda | El chat se queda colgado en la demo | Tiempo límite de 10 s y explicación con plantilla |
-| Render dormido | El jurado abre el link y no carga | Abrir `/health` antes de la demo, mensaje de "despertando" y respaldo estático |
+| Render dormido | El jurado abre el link y no carga | Ping con GitHub Actions, mensaje de "despertando" y respaldo estático |
 | El agente no entiende el caso del reto | Sale amarillo en lugar de intervenir | Regla S-03, gravedad desconocida cuenta como alta y prueba T-09 |
 | Cada quien trabaja con un diseño distinto | Medio día perdido integrando | Esta v2.1 como única fuente de verdad, objeto de salida acordado hoy y fixtures compartidos |
 | Documentos que se contradicen | El jurado nota que el README dice una cosa y las reglas otra | Solo REQUERIMIENTOS y reglas v2 en el repo. Los borradores anteriores no se suben |
