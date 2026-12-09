@@ -60,6 +60,11 @@ export const api = {
   // Flota ya ordenada por prioridad. estado opcional, por ejemplo 'programada'.
   unidades: (estado) => pedir('GET', `/api/unidades${estado ? `?estado=${estado}` : ''}`),
   unidad: (id) => pedir('GET', `/api/unidades/${id}`),
+  // Coordinación: corrige datos (vacío = null), cambia estado y confirma la reasignación.
+  // Las tres regresan el detalle de la unidad ya reevaluado.
+  actualizarUnidad: (id, cambios) => pedir('PATCH', `/api/unidades/${id}`, cambios),
+  cambiarEstado: (id, estado) => pedir('PATCH', `/api/unidades/${id}/estado`, { estado }),
+  reasignar: (id, candidata_id) => pedir('POST', `/api/unidades/${id}/reasignar`, { candidata_id }),
 
   // Captura con botones o datos estructurados. Regresa el objeto del motor (reglas 11).
   evaluar: ({ unidad_id, reporte, canal = 'botones' }) =>
