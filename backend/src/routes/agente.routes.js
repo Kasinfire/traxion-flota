@@ -1,4 +1,4 @@
-// POST /api/agente: un turno del chat (RF-05 a RF-10).
+// POST /api/agente: un turno del chat (RF-05 a RF-10). Guía: docs/tareas/ivy.md.
 import { Router } from 'express';
 import * as c from '../controllers/agente.controller.js';
 import { requierePerfil } from '../middlewares/auth.js';

@@ -10,8 +10,8 @@ import { api } from '../services/api.js';
 import '../styles/unidad.css';
 import '../styles/reportar.css';
 
-// Chat del operador (RF-05 a RF-09). Cada turno va a POST /api/agente; el último guarda el reporte.
-// El backend no guarda nada entre turnos: se manda siempre el historial completo.
+// Chat del operador (RF-05 a RF-09). La página no sabe si api.agente responde de verdad o es
+// simulado. El backend no guarda nada entre turnos: se manda siempre el historial completo.
 const AVISO = 'Haz el reporte con la unidad detenida en un lugar seguro o al terminar tu turno.';
 // Siempre arranca preguntando si el operador está en ruta.
 const SALUDO = {
@@ -30,8 +30,16 @@ const ETIQUETA_DATO = {
   visibilidad_tapada: 'Te tapa la vista',
   fecha_cambio_balatas: 'Balatas',
 };
-// `sistema` es para el motor de reglas; coordinación ve `categoria` (Reporte sobre).
-const OCULTOS = ['sistema'];
+// Filas del panel a partir de datos_extraidos del agente. `datos_extra` va anidado y se muestra
+// campo por campo; `no_sabe` y `texto_original` no se muestran. `sistema` solo aparece si no
+// hay `categoria` (coordinación ve el texto que eligió el operador).
+const filasDelPanel = (datos) => {
+  const { datos_extra: extra, no_sabe: _noSabe, texto_original: _texto, ...resto } = datos ?? {};
+  if (resto.categoria) delete resto.sistema;
+  return [...Object.entries(resto), ...Object.entries(extra ?? {})].filter(
+    ([, v]) => v === null || ['string', 'number', 'boolean'].includes(typeof v),
+  );
+};
 
 // null es "No sé" (nunca 0). Se muestra como "No sabe".
 const valorDato = (clave, valor) => {
@@ -75,7 +83,11 @@ export default function Reportar() {
         datos_extraidos: datos,
       });
       setDatos(respuesta.datos_extraidos ?? datos);
-      if (respuesta.tipo === 'resultado') {
+      if (respuesta.tipo === 'error') {
+        // El asistente no pudo contestar: se quita el mensaje para que el operador lo reenvíe.
+        setMensajes(mensajes);
+        setError(respuesta.mensaje);
+      } else if (respuesta.tipo === 'resultado') {
         // El resultado se muestra en su tarjeta, no como burbuja: la explicación va dentro de ella.
         setMensajes(nuevos);
         setFinal({
@@ -99,7 +111,7 @@ export default function Reportar() {
   };
 
   const ruta = unidad?.ruta;
-  const filas = Object.entries(datos).filter(([clave]) => !OCULTOS.includes(clave));
+  const filas = filasDelPanel(datos);
 
   return (
     <Layout
@@ -116,14 +128,11 @@ export default function Reportar() {
       <header>
         {sesion?.perfil === 'operador' && (
           <Link to="/mis-reportes" className="reportar-volver">
-            ← Mis reportes
+            ← Reportes de la unidad
           </Link>
         )}
-        <h1 className="reportar-titulo">Reportar</h1>
-        <div className="texto-suave">
-          {unidadId}
-          {ruta ? `, ${ruta.nombre}` : ''}
-        </div>
+        {/* Título solo para lectores de pantalla: la tarjeta de la unidad ya lo muestra. */}
+        <h1 className="solo-lector">Reportar una falla de la {unidadId}</h1>
       </header>
       <div className="reportar-columnas">
         <div className="reportar-lateral">
@@ -171,7 +180,11 @@ export default function Reportar() {
                 origen={final.origen}
                 unidad={unidadId}
                 fecha={fecha}
-                reportado={[datos.categoria, datos.sintoma].filter(Boolean).join(' · ') || undefined}
+                reportado={
+                  [datos.categoria ?? NOMBRE_SISTEMA[datos.sistema], datos.sintoma]
+                    .filter(Boolean)
+                    .join(' · ') || undefined
+                }
               />
             )}
           </Chat>
