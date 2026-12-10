@@ -1,9 +1,22 @@
 /* Pantalla Mis reportes (historial del operador). Solo usa tokens de tokens.css. */
 .mis-titulo { margin: 0; font-size: var(--texto-lg); font-weight: 300; letter-spacing: -0.01em; }
 .mis-encabezado { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--espacio-4); flex-wrap: wrap; }
-.mis-columnas { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); gap: var(--espacio-4); align-items: start; }
+.mis-columnas { flex: 1; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: var(--espacio-4); align-items: stretch; }
 @media (max-width: 800px) { .mis-columnas { grid-template-columns: minmax(0, 1fr); } }
-.mis-columna { display: flex; flex-direction: column; gap: var(--espacio-4); }
+.mis-columna { display: flex; flex-direction: column; gap: var(--espacio-4); min-width: 0; }
+/* La última tarjeta de cada columna crece hasta el pie: la pantalla se ve llena, no a medias. */
+.mis-columna > .mis-crece { flex: 1; display: flex; flex-direction: column; }
+.mis-al-final { margin-top: auto; align-self: flex-start; }
+.mis-encabezado .mis-titulo { font-size: 30px; font-weight: 600; letter-spacing: -0.03em; }
+
+/* Tu unidad hoy */
+.tu-unidad-id { margin: var(--espacio-2) 0 var(--espacio-3); display: flex; align-items: baseline; gap: var(--espacio-3); font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.tu-unidad-id .texto-suave { font-size: var(--texto-sm); font-weight: 400; letter-spacing: 0; }
+.tu-unidad-servicio { margin-top: var(--espacio-4); display: flex; flex-direction: column; gap: var(--espacio-2); font-size: var(--texto-sm); }
+.tu-unidad-servicio-linea { display: flex; justify-content: space-between; gap: var(--espacio-3); }
+.barra-servicio { height: 6px; border-radius: var(--radio-pildora); background: var(--fondo); overflow: hidden; }
+.barra-servicio span { display: block; height: 100%; background: var(--marca); border-radius: inherit; }
+.barra-servicio span.vencido { background: var(--amarillo); }
 
 /* Reporte de hoy */
 .actual-cabecera { display: flex; justify-content: space-between; align-items: center; gap: var(--espacio-3); font-size: var(--texto-sm); }

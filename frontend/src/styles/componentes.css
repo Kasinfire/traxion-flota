@@ -9,6 +9,8 @@
 .layout-pie a { color: var(--tinta-suave); text-decoration: none; }
 /* En pantallas grandes crecen los márgenes, no las tablas. Solo las vistas de trabajo (Inicio usa su propio hero). */
 .layout > .layout-nav, .layout > .layout-main, .layout > .layout-pie { width: 100%; max-width: 1600px; margin-inline: auto; }
+/* Vistas de trabajo que usan todo el ancho, como coordinación y taller. */
+.layout.ancho-completo > .layout-nav, .layout.ancho-completo > .layout-main, .layout.ancho-completo > .layout-pie { max-width: none; }
 
 /* Botón */
 .boton {
