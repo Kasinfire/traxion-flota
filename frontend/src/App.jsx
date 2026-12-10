@@ -3,6 +3,7 @@ import Inicio from './pages/Inicio.jsx';
 import Flota from './pages/Flota.jsx';
 import Unidad from './pages/Unidad.jsx';
 import Reportar from './pages/Reportar.jsx';
+import MisReportes from './pages/MisReportes.jsx';
 import Taller from './pages/Taller.jsx';
 import Reportes from './pages/Reportes.jsx';
 import Perfil from './pages/Perfil.jsx';
@@ -19,6 +20,10 @@ export default function App() {
       <Route path="/unidades/:id" element={coordinacion(<Unidad />)} />
       <Route path="/reportes" element={coordinacion(<Reportes />)} />
       <Route path="/perfil" element={coordinacion(<Perfil />)} />
+      <Route
+        path="/mis-reportes"
+        element={<ConPerfil perfiles={['operador']}><MisReportes /></ConPerfil>}
+      />
       <Route path="/reportar/:unidadId" element={<Reportar />} />
       <Route path="/taller" element={<Taller />} />
       <Route path="*" element={<Navigate to="/" replace />} />

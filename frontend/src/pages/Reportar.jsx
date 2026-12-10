@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Boton, Layout, Tarjeta } from '../components/base';
 import Chat from '../components/Chat.jsx';
 import MenuUsuario from '../components/MenuUsuario.jsx';
@@ -111,6 +111,11 @@ export default function Reportar() {
       }
     >
       <header>
+        {sesion?.perfil === 'operador' && (
+          <Link to="/mis-reportes" className="reportar-volver">
+            ← Mis reportes
+          </Link>
+        )}
         <h1 className="reportar-titulo">Reportar</h1>
         <div className="texto-suave">
           {unidadId}

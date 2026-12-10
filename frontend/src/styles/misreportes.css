@@ -1,0 +1,33 @@
+/* Pantalla Mis reportes (historial del operador). Solo usa tokens de tokens.css. */
+.mis-titulo { margin: 0; font-size: var(--texto-lg); font-weight: 300; letter-spacing: -0.01em; }
+.mis-encabezado { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--espacio-4); flex-wrap: wrap; }
+.mis-columnas { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); gap: var(--espacio-4); align-items: start; }
+@media (max-width: 800px) { .mis-columnas { grid-template-columns: minmax(0, 1fr); } }
+.mis-columna { display: flex; flex-direction: column; gap: var(--espacio-4); }
+
+/* Reporte de hoy */
+.actual-cabecera { display: flex; justify-content: space-between; align-items: center; gap: var(--espacio-3); font-size: var(--texto-sm); }
+.chip-estado { background: var(--violeta-fondo); color: var(--violeta-texto); border-radius: var(--radio-sm); padding: 4px 12px; font-size: var(--texto-xs); font-weight: 500; }
+.actual-texto { margin: var(--espacio-3) 0 var(--espacio-2); font-size: var(--texto-lg); font-weight: 300; line-height: 1.25; }
+.actual-mensaje { margin: 0; color: var(--tinta-media); font-size: var(--texto-md); }
+.progreso { list-style: none; margin: var(--espacio-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--espacio-2); }
+.progreso li { display: flex; flex-direction: column; gap: var(--espacio-1); font-size: var(--texto-xs); color: var(--tinta-suave); }
+.progreso li::before { content: ''; height: 4px; border-radius: var(--radio-pildora); background: var(--borde); }
+.progreso li.hecho { color: var(--marca-oscura); }
+.progreso li.hecho::before { background: var(--marca); }
+
+/* Reportes anteriores */
+.anteriores { list-style: none; margin: 0; padding: 0; }
+.anteriores li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto auto; gap: var(--espacio-4); align-items: baseline; padding: var(--espacio-3) 0; border-top: 1px solid var(--fondo); font-size: var(--texto-sm); }
+.anteriores li:first-child { border-top: 0; }
+.anterior-estado { text-align: right; min-width: 110px; }
+@media (max-width: 600px) { .anteriores li { grid-template-columns: 48px minmax(0, 1fr); } .anteriores li > :nth-child(n + 3) { grid-column: 2; } .anterior-estado { text-align: left; } }
+
+/* Para que la unidad vuelva a ruta */
+.pendientes { list-style: none; margin: 0; padding: 0; }
+.pendientes li { display: flex; align-items: center; gap: var(--espacio-3); padding: 10px 0; border-top: 1px solid var(--fondo); font-size: var(--texto-md); }
+.pendientes li:first-child { border-top: 0; }
+.pendiente-texto { flex: 1; }
+.pendiente-marca { width: 16px; height: 16px; border-radius: var(--radio-pildora); border: 1.5px solid var(--sin-dato); flex: none; }
+.pendiente-marca.hecho { background: var(--marca); border-color: var(--marca); }
+.enlace-discreto { font: inherit; font-size: var(--texto-sm); background: none; border: 0; padding: 0; min-height: var(--toque); color: var(--tinta-suave); text-decoration: underline; cursor: pointer; }
