@@ -49,12 +49,14 @@ export default function Unidad() {
   const e = unidad.evaluacion;
   const guardar = async (accion) => setUnidad(await accion());
   const estado = unidad.estado_mantenimiento;
+  // Una orden de un día que ya pasó (orden_vencida) se vuelve a programar.
   const puedeProgramar =
-    ['sin_accion', 'pendiente', 'liberada'].includes(estado) && e.nivel !== 'verde';
+    (['sin_accion', 'pendiente', 'liberada'].includes(estado) || !!unidad.orden_vencida) &&
+    e.nivel !== 'verde';
 
   // Programar deja deshacer unos segundos: regresa la unidad al estado de antes y libera la bahía.
   const programada = (detalle, { bahia, inicio, dia }) => {
-    const antes = estado === 'liberada' ? 'pendiente' : estado;
+    const antes = estado === 'liberada' || unidad.orden_vencida ? 'pendiente' : estado;
     setUnidad(detalle);
     setModal(null);
     setAviso({
