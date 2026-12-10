@@ -342,15 +342,29 @@ export function evaluarUnidad(unidad, reporte = null, catalogos = {}, hoy = new 
 export const reporteGuardado = (r) =>
   r ? { texto_original: r.texto_original ?? null, ...(r.datos_extraidos ?? {}) } : null;
 
-// El último reporte cuenta solo si es posterior al último servicio (reglas 13.3): al liberar la
-// unidad, lo que reportó el operador antes de la reparación ya no pesa.
+// Un reporte sigue pendiente si es posterior al último servicio (reglas 13.3): al liberar la unidad,
+// lo que reportó el operador antes de la reparación ya no pesa. Del más nuevo al más viejo.
+export function reportesPendientes(unidad) {
+  const todos = unidad.reportes ?? (unidad.ultimo_reporte ? [unidad.ultimo_reporte] : []);
+  return todos.filter(
+    (r) =>
+      !unidad.fecha_ultimo_servicio || hoyFlota(new Date(r.fecha)) > unidad.fecha_ultimo_servicio,
+  );
+}
+
+// El reporte pendiente más reciente, en la forma que recibe el motor.
 export function reporteVigente(unidad) {
-  const r = unidad.ultimo_reporte;
-  if (!r) return null;
-  if (unidad.fecha_ultimo_servicio && hoyFlota(new Date(r.fecha)) <= unidad.fecha_ultimo_servicio) {
-    return null;
-  }
-  return reporteGuardado(r);
+  return reporteGuardado(reportesPendientes(unidad)[0] ?? null);
+}
+
+// Con varios reportes pendientes se evalúa cada uno y manda el más grave (reglas 10.1), sin sumar
+// puntajes: una falla nueva no tapa una anterior y tres avisos del mismo síntoma no cuentan triple.
+export function evaluarConReportes(unidad, catalogos, hoy = new Date()) {
+  const pendientes = reportesPendientes(unidad);
+  if (!pendientes.length) return evaluarUnidad(unidad, null, catalogos, hoy);
+  return pendientes
+    .map((r) => evaluarUnidad(unidad, reporteGuardado(r), catalogos, hoy))
+    .sort(compararPrioridad)[0];
 }
 
 // Reglas 10.1: seguridad primero, luego nivel, puntaje y confianza baja antes que alta.

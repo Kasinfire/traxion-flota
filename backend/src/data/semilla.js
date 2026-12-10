@@ -356,6 +356,38 @@ export const REPORTES = [
     conversacion: [],
     fecha: '2026-12-08T18:10:00-06:00',
   },
+  // U-07 con varios reportes pendientes: el de frenos manda aunque el último sea el de llantas.
+  {
+    id: 4,
+    unidad_id: 'U-07',
+    numero_empleado: '40218',
+    canal: 'chat',
+    texto_original: 'Suena como golpeteo cuando acelero en subida',
+    datos_extraidos: { sistema: 'motor', sintoma: 'ruido al acelerar' },
+    conversacion: [],
+    fecha: '2026-12-09T08:30:00-06:00',
+  },
+  {
+    id: 5,
+    unidad_id: 'U-07',
+    numero_empleado: '40218',
+    canal: 'botones',
+    texto_original: null,
+    datos_extraidos: { sistema: 'llantas', sintoma: 'presión baja' },
+    conversacion: [],
+    fecha: '2026-12-09T09:10:00-06:00',
+  },
+  // Anterior al último servicio de U-07 (2026-03-02): queda como resuelto en el historial.
+  {
+    id: 6,
+    unidad_id: 'U-07',
+    numero_empleado: '40218',
+    canal: 'chat',
+    texto_original: 'Las luces de adentro se apagan y prenden solas',
+    datos_extraidos: { sistema: 'electrico', sintoma: 'luces parpadean' },
+    conversacion: [],
+    fecha: '2026-02-20T07:15:00-06:00',
+  },
 ];
 
 // Agenda del taller de hoy (reglas 13.4). `fecha_programada` es hoy para que la demo no envejezca;

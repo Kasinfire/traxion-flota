@@ -65,7 +65,10 @@ insert into empleados (numero_empleado, nombre, rol) values
 insert into reportes (unidad_id, numero_empleado, canal, texto_original, datos_extraidos, conversacion, fecha) values
   ('U-07', '40218', 'chat', 'tiene falla en frenos y vibra al frenar en la bajada', '{"sistema":"frenos","sintoma":"vibración al frenar","falla_en_tablero":true,"datos_extra":{"fecha_cambio_balatas":null}}'::jsonb, '[]'::jsonb, '2026-12-09T07:40:00-06:00'),
   ('U-03', '40218', 'chat', 'Hay olor a quemado cuando freno', '{"sistema":"frenos","sintoma":"olor a quemado al frenar"}'::jsonb, '[]'::jsonb, '2026-12-09T06:55:00-06:00'),
-  ('U-11', '40218', 'botones', null, '{"sistema":"llantas","sintoma":"se va de lado"}'::jsonb, '[]'::jsonb, '2026-12-08T18:10:00-06:00');
+  ('U-11', '40218', 'botones', null, '{"sistema":"llantas","sintoma":"se va de lado"}'::jsonb, '[]'::jsonb, '2026-12-08T18:10:00-06:00'),
+  ('U-07', '40218', 'chat', 'Suena como golpeteo cuando acelero en subida', '{"sistema":"motor","sintoma":"ruido al acelerar"}'::jsonb, '[]'::jsonb, '2026-12-09T08:30:00-06:00'),
+  ('U-07', '40218', 'botones', null, '{"sistema":"llantas","sintoma":"presión baja"}'::jsonb, '[]'::jsonb, '2026-12-09T09:10:00-06:00'),
+  ('U-07', '40218', 'chat', 'Las luces de adentro se apagan y prenden solas', '{"sistema":"electrico","sintoma":"luces parpadean"}'::jsonb, '[]'::jsonb, '2026-02-20T07:15:00-06:00');
 
 insert into agenda_taller (unidad_id, fecha_programada, bahia, hora_inicio, duracion_horas, indicaciones, estado, programado_por) values
   ('U-05', (now() at time zone 'America/Mexico_City')::date, '2', '08:00', 4, 'Revisar código P0520 del sensor de presión de aceite.', 'programada', '10032'),
