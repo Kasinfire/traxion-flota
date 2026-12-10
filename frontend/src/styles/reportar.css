@@ -22,6 +22,16 @@
 .burbuja-asistente { align-self: flex-start; background: var(--superficie); color: var(--tinta); }
 .burbuja-usuario { align-self: flex-end; background: var(--tinta); color: var(--texto-invertido); }
 .burbuja-espera { color: var(--tinta-suave); }
+/* Tarjeta de resultado dentro del chat (wireframe 7) */
+.resultado { background: var(--superficie); border-radius: var(--radio-lg); padding: var(--espacio-5); display: flex; flex-direction: column; gap: var(--espacio-3); }
+.resultado-encabezado { display: flex; align-items: center; gap: var(--espacio-3); }
+.resultado-icono { width: 24px; height: 24px; border-radius: var(--radio-pildora); background: var(--marca-clara); color: var(--marca-oscura); display: grid; place-items: center; flex: none; }
+.resultado-titulo { margin: 0; font-size: var(--texto-lg); font-weight: 300; }
+.resultado-nivel { display: flex; align-items: center; gap: var(--espacio-3); font-weight: 500; }
+.resultado-aviso { margin: 0; padding: var(--espacio-3) var(--espacio-4); border-radius: var(--radio-md); font-size: var(--texto-md); font-weight: 500; line-height: 1.4; }
+.resultado-explicacion p { margin: var(--espacio-1) 0 0; color: var(--tinta-media); line-height: 1.4; }
+.resultado-etiqueta { font-size: var(--texto-xs); color: var(--tinta-suave); }
+.resultado-pie { display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-3); flex-wrap: wrap; font-size: var(--texto-sm); }
 .chat-error { margin: 0; color: var(--rojo-texto); font-size: var(--texto-sm); }
 .chat-pie { display: flex; flex-direction: column; gap: var(--espacio-3); }
 .chat-form { display: flex; gap: var(--espacio-2); align-items: center; background: var(--superficie); border-radius: var(--radio-pildora); padding: var(--espacio-1) var(--espacio-1) var(--espacio-1) var(--espacio-4); }
