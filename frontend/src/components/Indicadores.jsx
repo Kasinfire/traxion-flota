@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Info } from './base';
 import { NIVELES } from '../lib/niveles.js';
 import { Flecha } from './flota/PanelUnidad.jsx';
 
@@ -12,6 +13,20 @@ export default function Indicadores({ flota }) {
       <header className="tarjeta-encabezado">
         <h2 id="titulo-estado" className="tarjeta-titulo">
           Estado de la flota
+          <Info etiqueta="Cómo se clasifican las unidades" alinear="inicio">
+            <Info.Linea titulo="Intervenir">
+              riesgo de 70 a 100, o una regla de seguridad.
+            </Info.Linea>
+            <Info.Linea titulo="Revisar">
+              riesgo de 40 a 69: atender en los próximos 7 días.
+            </Info.Linea>
+            <Info.Linea titulo="Mantener">
+              riesgo de 0 a 39: hasta su siguiente servicio.
+            </Info.Linea>
+            <Info.Linea titulo="Confianza baja">
+              faltan datos. Un dato que no se sabe nunca baja el riesgo: se asume el peor caso.
+            </Info.Linea>
+          </Info>
         </h2>
         <span className="texto-suave">{flota.length} unidades</span>
       </header>
@@ -51,6 +66,11 @@ export function CostoFlota({ flota }) {
       <header className="tarjeta-encabezado">
         <h2 id="titulo-costo" className="tarjeta-titulo">
           Costo de esperar
+          <Info etiqueta="De dónde sale el costo de esperar">
+            Suma, por unidad con riesgo, cuánto más cuesta repararla después de que falle en ruta
+            (grúa, reparación mayor, unidad parada) que arreglarla hoy. Son cifras de demostración,
+            no del taller real.
+          </Info>
         </h2>
         <span className="pastilla-demo">Cifras de demostración</span>
       </header>

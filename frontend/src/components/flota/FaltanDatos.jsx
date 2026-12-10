@@ -1,3 +1,4 @@
+import { Info } from '../base';
 import { listaFaltantes } from '../../lib/flota.js';
 
 // Unidades evaluadas con datos faltantes (reglas 9). "+" abre la captura en la misma pantalla.
@@ -8,6 +9,10 @@ export default function FaltanDatos({ flota, onCapturar, soloLectura }) {
       <header className="tarjeta-encabezado">
         <h2 id="titulo-faltan" className="tarjeta-titulo">
           Faltan datos
+          <Info etiqueta="Por qué importan los datos faltantes" alinear="inicio">
+            Sin estos datos MILLA asume el peor caso y la evaluación queda con confianza baja.
+            Captúralos con + para que el riesgo sea más preciso.
+          </Info>
         </h2>
         <span className="texto-suave">
           {conFaltantes.length} {conFaltantes.length === 1 ? 'unidad' : 'unidades'}
