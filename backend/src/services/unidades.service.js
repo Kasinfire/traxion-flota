@@ -150,8 +150,7 @@ export async function historialOperador(id) {
   const unidad = await buscar(id);
   const catalogos = await datos.catalogos();
   const reportes = await historialReportes(unidad, catalogos);
-  const coordinacion = await datos.buscarCoordinacion();
-  const coordinadora = coordinacion?.nombre?.split(' ')[0] ?? null;
+  const coordinadora = 'El coordinador';
   const evaluacion = await evaluacionActual(unidad);
 
   const paso = PASO_POR_ESTADO[unidad.estado_mantenimiento] ?? 0;

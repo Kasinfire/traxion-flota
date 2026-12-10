@@ -233,14 +233,4 @@ Se obtuvo una visión funcional del sistema y se redefinieron las tareas propias
 
 La IA se utilizó como apoyo para delimitar el problema, estructurar la solución, organizar el desarrollo, aprender a integrar servicios, comprender las aportaciones del equipo y diagnosticar errores. Las propuestas se contrastaron con las restricciones del hackathon, el código existente, los cambios registrados en Git y las pruebas visuales locales. Las decisiones de implementación y la validación del resultado permanecieron a cargo del equipo. No se atribuye a la IA la validación de un modelo predictivo ni la comprobación de funcionalidades que todavía requieren pruebas integrales.
 
-## Reflexión sobre el uso de IA en la elaboración de la bitácora
-
-La inteligencia artificial también se utilizó como herramienta de apoyo para estructurar, organizar y redactar esta bitácora, tomando como referencia las interacciones realizadas durante el desarrollo de MILLA.
-
-La intención, el alcance, la selección de experiencias y el formato de presentación fueron definidos por el integrante del equipo, quien orientó a la IA para representar las distintas aplicaciones de esta tecnología durante el proyecto: planeación, diseño, programación, aprendizaje técnico, resolución de problemas, comprensión del trabajo colaborativo y documentación.
-
-Los prompts presentados fueron reconstruidos y estructurados retrospectivamente a partir de las interacciones originales, con el propósito de comunicar de manera clara los objetivos, restricciones, correcciones y resultados del proceso.
-
-Este ejercicio refleja una metodología de colaboración humano-IA, en la que la persona establece los objetivos, proporciona el contexto, cuestiona las respuestas, solicita ajustes y valida los resultados, mientras que la IA facilita la organización de la información y la ejecución de determinadas tareas.
-
-La IA no sustituye el criterio, la creatividad ni la responsabilidad del equipo, sino que funciona como una herramienta complementaria para ampliar sus capacidades y facilitar el aprendizaje y el desarrollo tecnológico.
+Este ejercicio refleja una metodología de colaboración humano-IA, en la que la persona establece los objetivos, proporciona el contexto, cuestiona las respuestas, solicita ajustes y valida los resultados, mientras que la IA facilita la organización de la información y la ejecución de determinadas tareas. La IA no sustituye el criterio, la creatividad ni la responsabilidad del equipo, sino que funciona como una herramienta complementaria para ampliar sus capacidades y facilitar el aprendizaje y el desarrollo tecnológico.
