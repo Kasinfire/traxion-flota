@@ -107,10 +107,16 @@ export default function TablaFlota({ flota, seleccionada, onSeleccionar }) {
       <header className="tarjeta-encabezado">
         <h2 id="titulo-atender" className="tarjeta-titulo">
           Atender primero
-          <Info etiqueta="Qué significa esta lista">
-            Inmediata: no vuelve a ruta hasta inspección. Alerta de MILLA: sin reporte del operador,
-            la marcaron las reglas (servicio vencido, datos faltantes o códigos). Lo resuelto queda
-            en el historial de cada unidad.
+          <Info etiqueta="Qué significa esta lista" alinear="inicio">
+            <Info.Linea titulo="Orden">la más urgente arriba.</Info.Linea>
+            <Info.Linea titulo="Inmediata">
+              no vuelve a ruta hasta que la revise el taller.
+            </Info.Linea>
+            <Info.Linea titulo="Alerta de MILLA">
+              nadie la reportó; la marcaron las reglas por servicio vencido, datos faltantes o
+              códigos de falla.
+            </Info.Linea>
+            <Info.Linea titulo="Resueltas">quedan en el historial de cada unidad.</Info.Linea>
           </Info>
         </h2>
 
