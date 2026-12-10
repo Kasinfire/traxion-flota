@@ -23,6 +23,11 @@
 .orden-etapa, .orden-detalle { font-size: var(--texto-xs); color: var(--tinta-suave); }
 .orden-en_curso .orden-etapa { color: var(--marca-oscura); font-weight: 500; }
 .orden-terminada { background: var(--fondo); }
+/* Aviso de hora (no cambia el estado): ya le toca o ya se pasó su hora. */
+.orden-ahora .orden-etapa { color: var(--amarillo-texto); font-weight: 600; }
+.orden-atrasada .orden-etapa { color: var(--rojo-texto); font-weight: 600; }
+.orden-ahora:not(.orden-activa) { box-shadow: inset 3px 0 0 var(--amarillo); }
+.orden-atrasada:not(.orden-activa) { box-shadow: inset 3px 0 0 var(--rojo); }
 .orden-terminada .orden-etapa { color: var(--marca); }
 .orden-activa { background: var(--tinta); color: var(--texto-invertido); }
 .orden-activa .orden-etapa, .orden-activa .orden-detalle { color: var(--marca-clara); }
