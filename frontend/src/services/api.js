@@ -345,51 +345,128 @@ function simularAgente({ mensajes }) {
   };
 }
 
-// simulado: historial de reportes del operador. `paso` es el avance del reporte actual:
+// simulado: historial de reportes por unidad (pantalla Mis reportes). Datos ficticios de las tres
+// unidades de la demo. Cada reporte trae quién lo hizo (`operador`), cuándo (`fecha` con hora) y
+// la gravedad (`nivel`: rojo, amarillo o verde). `paso` es el avance del reporte actual:
 // 0 enviado, 1 coordinación lo vio, 2 en taller, 3 atendido.
-function historialSimulado(unidadId) {
-  const coordinadora = 'Laura';
-  if (unidadId !== 'U-07') return { coordinadora, actual: null, anteriores: [] };
-  const hoy = new Date();
-  hoy.setHours(7, 20, 0, 0);
-  return {
-    coordinadora,
+const OPERADORES = {
+  rafael: { nombre: 'Rafael Gómez', numero: '40218' },
+  marcos: { nombre: 'Marcos Rivera', numero: '40377' },
+  elena: { nombre: 'Elena Ruiz', numero: '40452' },
+};
+const hoyA = (hora, minuto) => {
+  const d = new Date();
+  d.setHours(hora, minuto, 0, 0);
+  return d.toISOString();
+};
+const HISTORIALES = {
+  'U-07': () => ({
     actual: {
-      fecha: hoy.toISOString(),
+      unidad_id: 'U-07',
+      fecha: hoyA(7, 20),
+      operador: OPERADORES.rafael,
       texto: 'Tiene falla en frenos y vibra al frenar en la bajada',
+      nivel: 'rojo',
       estado: 'en_revision',
       paso: 1,
-      mensaje: `${coordinadora} revisó tu reporte: ${unidadId} va a taller. Por seguridad no salgas a ruta con ella.`,
+      mensaje:
+        'Laura revisó tu reporte: U-07 va a taller. Por seguridad no salgas a ruta con ella.',
       pendientes: [
         { texto: 'Revisión de frenos', responsable: 'Taller', hecho: false },
         { texto: 'Reparación si hace falta', responsable: 'Taller', hecho: false },
-        { texto: 'Liberar la unidad', responsable: `${coordinadora} M.`, hecho: false },
+        { texto: 'Liberar la unidad', responsable: 'Laura M.', hecho: false },
       ],
     },
     anteriores: [
       {
-        fecha: '2026-12-03T12:00:00',
+        unidad_id: 'U-07',
+        fecha: '2026-12-03T16:40:00',
+        operador: OPERADORES.rafael,
         texto: 'Suena algo atrás cuando paso topes',
         sistema: 'Suspensión',
+        nivel: 'amarillo',
         estado: 'atendido',
         fecha_estado: '2026-12-04T12:00:00',
       },
       {
-        fecha: '2026-11-21T12:00:00',
+        unidad_id: 'U-07',
+        fecha: '2026-11-21T18:05:00',
+        operador: OPERADORES.marcos,
         texto: 'Se prendió el foco de la batería',
         sistema: 'Eléctrico',
+        nivel: 'amarillo',
         estado: 'atendido',
         fecha_estado: '2026-11-22T12:00:00',
       },
       {
-        fecha: '2026-11-10T12:00:00',
+        unidad_id: 'U-07',
+        fecha: '2026-11-10T06:55:00',
+        operador: OPERADORES.rafael,
         texto: 'La llanta de adelante se ve baja',
         sistema: 'Llantas',
+        nivel: 'verde',
         estado: 'cerrado',
         fecha_estado: '2026-11-10T12:00:00',
       },
     ],
-  };
+  }),
+  'U-03': () => ({
+    actual: null,
+    anteriores: [
+      {
+        unidad_id: 'U-03',
+        fecha: '2026-12-05T17:30:00',
+        operador: OPERADORES.elena,
+        texto: 'Se siente duro el volante al girar',
+        sistema: 'Dirección',
+        nivel: 'rojo',
+        estado: 'atendido',
+        fecha_estado: '2026-12-07T12:00:00',
+      },
+      {
+        unidad_id: 'U-03',
+        fecha: '2026-11-18T07:10:00',
+        operador: OPERADORES.rafael,
+        texto: 'El limpiaparabrisas hace ruido',
+        sistema: 'Otro',
+        nivel: 'verde',
+        estado: 'cerrado',
+        fecha_estado: '2026-11-18T12:00:00',
+      },
+    ],
+  }),
+  'U-11': () => ({
+    actual: {
+      unidad_id: 'U-11',
+      fecha: hoyA(6, 50),
+      operador: OPERADORES.rafael,
+      texto: 'Se prende el testigo de las llantas de vez en cuando',
+      nivel: 'amarillo',
+      estado: 'enviado',
+      paso: 0,
+      mensaje: 'Tu reporte ya llegó a coordinación. Laura lo va a revisar.',
+      pendientes: [
+        { texto: 'Revisión de llantas', responsable: 'Taller', hecho: false },
+        { texto: 'Liberar la unidad', responsable: 'Laura M.', hecho: false },
+      ],
+    },
+    anteriores: [
+      {
+        unidad_id: 'U-11',
+        fecha: '2026-12-01T19:15:00',
+        operador: OPERADORES.marcos,
+        texto: 'Vibra el volante cuando voy a más de 80',
+        sistema: 'Llantas',
+        nivel: 'amarillo',
+        estado: 'atendido',
+        fecha_estado: '2026-12-02T12:00:00',
+      },
+    ],
+  }),
+};
+function historialSimulado(unidadId) {
+  const base = { coordinadora: 'Laura', actual: null, anteriores: [] };
+  return { ...base, ...(HISTORIALES[unidadId]?.() ?? {}) };
 }
 
 // Un endpoint de REQUERIMIENTOS 2.3 = una función de una línea. Agrega aquí los que falten.

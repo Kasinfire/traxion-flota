@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Boton, Layout, Tarjeta } from '../components/base';
 import MenuUsuario from '../components/MenuUsuario.jsx';
+import Semaforo from '../components/Semaforo.jsx';
 import useSesion from '../hooks/useSesion.js';
+import { estiloNivel } from '../lib/niveles.js';
 import { api } from '../services/api.js';
 import '../styles/unidad.css';
 import '../styles/misreportes.css';
 
-// Historial del operador (wireframe 5). Es la pantalla a la que llega al entrar: desde aquí
-// empieza un reporte nuevo. La página no sabe si api.misReportes es simulado o real.
+// Historial de la unidad del operador (wireframe 5). Es la pantalla a la que llega al entrar:
+// desde aquí empieza un reporte nuevo. Solo muestra reportes de la unidad con la que entró.
+// Cada reporte dice quién lo hizo, cuándo (fecha y hora) y su gravedad (semáforo y barra de color).
+// La página no sabe si api.misReportes es simulado o real.
 const PASOS = ['Enviado', null, 'En taller', 'Atendido']; // null = "{coordinadora} lo vio"
 const ESTADO = {
   enviado: 'Enviado',
@@ -22,6 +26,9 @@ const diaCorto = (iso) =>
 const hora = (iso) =>
   new Date(iso).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
 const esHoy = (iso) => new Date(iso).toDateString() === new Date().toDateString();
+const cuando = (iso) => `${esHoy(iso) ? 'Hoy' : diaCorto(iso)}, ${hora(iso)}`;
+// La barra de color de cada reporte usa el mismo color del semáforo (gravedad).
+const barra = (nivel) => ({ '--barra': estiloNivel(nivel).color });
 
 export default function MisReportes() {
   const { sesion, salir } = useSesion();
@@ -32,8 +39,19 @@ export default function MisReportes() {
 
   useEffect(() => {
     if (!unidadId) return;
+    setHistorial(null);
     setError(null);
-    api.misReportes({ unidad_id: unidadId }).then(setHistorial).catch(setError);
+    api
+      .misReportes({ unidad_id: unidadId })
+      .then((h) =>
+        // Solo los reportes de esta unidad, aunque el servidor mande de más.
+        setHistorial({
+          ...h,
+          actual: h.actual?.unidad_id === unidadId ? h.actual : null,
+          anteriores: h.anteriores.filter((r) => r.unidad_id === unidadId),
+        }),
+      )
+      .catch(setError);
     // La ruta solo adorna el subtítulo: si no llega, la pantalla funciona igual.
     api
       .unidad(unidadId)
@@ -47,7 +65,7 @@ export default function MisReportes() {
         <h1 className="mis-titulo">Mis reportes</h1>
         {unidadId && (
           <div className="texto-suave">
-            Hoy manejas la {unidadId}
+            Reportes de la {unidadId}
             {ruta ? `, ${ruta.nombre}` : ''}
           </div>
         )}
@@ -75,7 +93,7 @@ export default function MisReportes() {
       </Tarjeta>
     );
   } else if (!historial) {
-    contenido = <Tarjeta>Cargando tus reportes…</Tarjeta>;
+    contenido = <Tarjeta>Cargando los reportes de la {unidadId}…</Tarjeta>;
   } else {
     contenido = (
       <div className="mis-columnas">
@@ -84,15 +102,19 @@ export default function MisReportes() {
             actual={historial.actual}
             coordinadora={historial.coordinadora}
             unidadId={unidadId}
+            numero={sesion.numero}
           />
-          <Anteriores lista={historial.anteriores} />
+          <Anteriores lista={historial.anteriores} numero={sesion.numero} unidadId={unidadId} />
         </div>
         {historial.actual && (
           <Tarjeta titulo={`Para que ${unidadId} vuelva a ruta`}>
             <ul className="pendientes">
               {historial.actual.pendientes.map((p) => (
                 <li key={p.texto}>
-                  <span className={`pendiente-marca ${p.hecho ? 'hecho' : ''}`.trim()} aria-hidden="true" />
+                  <span
+                    className={`pendiente-marca ${p.hecho ? 'hecho' : ''}`.trim()}
+                    aria-hidden="true"
+                  />
                   <span className="solo-lector">{p.hecho ? 'Listo: ' : 'Pendiente: '}</span>
                   <span className="pendiente-texto">{p.texto}</span>
                   <span className="texto-suave">{p.responsable}</span>
@@ -119,24 +141,32 @@ export default function MisReportes() {
   );
 }
 
-function ReporteActual({ actual, coordinadora, unidadId }) {
+// "Reportó Rafael Gómez (tú)": nombre de quien hizo el reporte.
+const quien = (operador, numero) =>
+  `Reportó ${operador.nombre}${operador.numero === numero ? ' (tú)' : ''}`;
+
+function ReporteActual({ actual, coordinadora, unidadId, numero }) {
   if (!actual) {
     return (
       <Tarjeta titulo="Reporte de hoy">
-        <p className="nota">Todavía no has reportado nada con la {unidadId}.</p>
+        <p className="nota">Todavía no hay reportes en curso de la {unidadId}.</p>
       </Tarjeta>
     );
   }
   const pasos = PASOS.map((p) => p ?? `${coordinadora} lo vio`);
   return (
-    <Tarjeta>
+    <Tarjeta className="reporte-con-barra" style={barra(actual.nivel)}>
       <div className="actual-cabecera">
         <span className="texto-suave">
-          {esHoy(actual.fecha) ? 'Hoy' : diaCorto(actual.fecha)}, {hora(actual.fecha)}, {unidadId}
+          {cuando(actual.fecha)}, {actual.unidad_id}
         </span>
         <span className="chip-estado">{ESTADO[actual.estado]}</span>
       </div>
       <p className="actual-texto">“{actual.texto}”</p>
+      <p className="actual-meta">
+        <span className="texto-suave">{quien(actual.operador, numero)}</span>
+        <Semaforo nivel={actual.nivel} completo />
+      </p>
       <p className="actual-mensaje">{actual.mensaje}</p>
       <ol className="progreso" aria-label="Avance de tu reporte">
         {pasos.map((nombre, i) => (
@@ -153,21 +183,24 @@ function ReporteActual({ actual, coordinadora, unidadId }) {
   );
 }
 
-function Anteriores({ lista }) {
+function Anteriores({ lista, numero, unidadId }) {
   return (
     <Tarjeta titulo="Reportes anteriores">
       {lista.length === 0 ? (
-        <p className="nota">Todavía no tienes reportes anteriores.</p>
+        <p className="nota">Todavía no hay reportes anteriores de la {unidadId}.</p>
       ) : (
         <ul className="anteriores">
           {lista.map((r) => (
-            <li key={r.fecha}>
-              <span className="texto-suave">{diaCorto(r.fecha)}</span>
-              <span>“{r.texto}”</span>
-              <span className="texto-suave">{r.sistema}</span>
-              <span className="texto-suave anterior-estado">
-                {ESTADO[r.estado]} {diaCorto(r.fecha_estado)}
-              </span>
+            <li key={r.fecha} className="anterior" style={barra(r.nivel)}>
+              <div className="anterior-linea">
+                <span className="anterior-cuando texto-suave">{cuando(r.fecha)}</span>
+                <span className="anterior-texto">“{r.texto}”</span>
+                <Semaforo nivel={r.nivel} />
+              </div>
+              <div className="anterior-meta texto-suave">
+                {quien(r.operador, numero)} · {r.sistema} · {ESTADO[r.estado]}{' '}
+                {diaCorto(r.fecha_estado)}
+              </div>
             </li>
           ))}
         </ul>

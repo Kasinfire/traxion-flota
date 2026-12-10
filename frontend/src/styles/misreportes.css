@@ -16,13 +16,17 @@
 .progreso li.hecho { color: var(--marca-oscura); }
 .progreso li.hecho::before { background: var(--marca); }
 
-/* Reportes anteriores */
-.anteriores { list-style: none; margin: 0; padding: 0; }
-.anteriores li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto auto; gap: var(--espacio-4); align-items: baseline; padding: var(--espacio-3) 0; border-top: 1px solid var(--fondo); font-size: var(--texto-sm); }
-.anteriores li:first-child { border-top: 0; }
-.anterior-estado { text-align: right; min-width: 110px; }
-@media (max-width: 600px) { .anteriores li { grid-template-columns: 48px minmax(0, 1fr); } .anteriores li > :nth-child(n + 3) { grid-column: 2; } .anterior-estado { text-align: left; } }
+/* Barra de color de gravedad: el color viene del semáforo (--barra la pone la página) */
+.reporte-con-barra, .anterior { border-left: 4px solid var(--barra, var(--borde)); }
+.actual-meta { margin: 0 0 var(--espacio-2); display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-3); flex-wrap: wrap; font-size: var(--texto-sm); }
 
+/* Reportes anteriores */
+.anteriores { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--espacio-2); }
+.anterior { padding: var(--espacio-2) var(--espacio-3); background: var(--superficie-suave); border-radius: var(--radio-sm); display: flex; flex-direction: column; gap: var(--espacio-1); font-size: var(--texto-sm); }
+.anterior-linea { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: var(--espacio-3); align-items: baseline; }
+.anterior-texto { overflow-wrap: anywhere; }
+.anterior-meta { font-size: var(--texto-xs); }
+@media (max-width: 600px) { .anterior-linea { grid-template-columns: minmax(0, 1fr) auto; } .anterior-cuando { grid-column: 1 / -1; } }
 /* Para que la unidad vuelva a ruta */
 .pendientes { list-style: none; margin: 0; padding: 0; }
 .pendientes li { display: flex; align-items: center; gap: var(--espacio-3); padding: 10px 0; border-top: 1px solid var(--fondo); font-size: var(--texto-md); }
