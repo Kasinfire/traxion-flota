@@ -7,14 +7,7 @@ import RespuestasRapidas from './RespuestasRapidas.jsx';
 // Cada mensaje: { rol: 'asistente' | 'usuario', texto, opciones? }.
 // Al terminar (`terminado`), `children` (la tarjeta de resultado) se pinta al final de la
 // conversación y desaparece el campo de texto.
-export default function Chat({
-  mensajes,
-  cargando,
-  error,
-  terminado = false,
-  onEnviar,
-  children,
-}) {
+export default function Chat({ mensajes, cargando, error, terminado = false, onEnviar, children }) {
   const [texto, setTexto] = useState('');
   const final = useRef(null);
 
@@ -35,13 +28,56 @@ export default function Chat({
 
   return (
     <div className="chat">
-      <div className="chat-mensajes" role="log" aria-live="polite" aria-label="Conversación">
-        {mensajes.map((m, i) => (
-          <p key={i} className={`burbuja burbuja-${m.rol}`}>
-            {m.texto}
+      <header className="chat-encabezado">
+        <span className="chat-avatar" aria-hidden="true">
+          M
+        </span>
+        <div>
+          <p className="chat-nombre">Asistente MILLA</p>
+          <p className="chat-estado">
+            {cargando ? 'Escribiendo…' : 'Te ayuda a describir la falla'}
           </p>
-        ))}
-        {cargando && <p className="burbuja burbuja-asistente burbuja-espera">Analizando...</p>}
+        </div>
+      </header>
+
+      <div className="chat-mensajes" role="log" aria-live="polite" aria-label="Conversación">
+        {mensajes.map((m, i) => {
+          // El avatar solo va en el primer mensaje de cada racha del asistente.
+          const conAvatar = m.rol === 'asistente' && mensajes[i - 1]?.rol !== 'asistente';
+          return (
+            <div key={i} className={`fila fila-${m.rol}`}>
+              {m.rol === 'asistente' && (
+                <span
+                  className={`chat-avatar chico${conAvatar ? '' : ' oculto'}`}
+                  aria-hidden="true"
+                >
+                  M
+                </span>
+              )}
+              <p className={`burbuja burbuja-${m.rol}`}>{m.texto}</p>
+            </div>
+          );
+        })}
+        {cargando && (
+          <div className="fila fila-asistente">
+            <span className="chat-avatar chico" aria-hidden="true">
+              M
+            </span>
+            <p className="burbuja burbuja-asistente burbuja-espera">
+              <span className="solo-lector">Analizando</span>
+              <span className="puntos" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            </p>
+          </div>
+        )}
+        {!cargando && !terminado && opciones?.length > 0 && (
+          <div className="fila fila-opciones">
+            <RespuestasRapidas opciones={opciones} onElegir={enviar} />
+          </div>
+        )}
         {children}
         <div ref={final} />
       </div>
@@ -54,7 +90,6 @@ export default function Chat({
 
       {!terminado && (
         <div className="chat-pie">
-          {!cargando && <RespuestasRapidas opciones={opciones} onElegir={enviar} />}
           <form
             className="chat-form"
             onSubmit={(e) => {
@@ -72,11 +107,24 @@ export default function Chat({
             />
             <Boton
               type="submit"
+              variante="primario"
               className="boton-enviar"
               aria-label="Enviar"
               disabled={cargando || !texto.trim()}
             >
-              →
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
             </Boton>
           </form>
         </div>
