@@ -272,8 +272,8 @@ traxion-flota/
 ## 11. Siguientes pasos
 
 - Leer los códigos de falla y el kilometraje directo de la unidad (telemetría, OBD-II o J1939).
-- Juntar varios reportes abiertos de una unidad en una sola orden de servicio.
-- Medir la efectividad de las alertas con la respuesta del taller y calibrar los pesos del motor con datos reales.
+- Estimar ahorro económico ante acciones preventivas y correctivas con el empleo de la página.
+- Medir la efectividad de las alertas con la respuesta del taller y calibrar los parámetros de las reglas de riesgo con datos reales.
 
 ---
 
