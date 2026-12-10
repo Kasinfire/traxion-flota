@@ -169,7 +169,9 @@ export default function Reportar() {
                 resultado={final.resultado}
                 explicacion={final.explicacion}
                 origen={final.origen}
-                reportado={NOMBRE_SISTEMA[datos.sistema]?.toLowerCase()}
+                unidad={unidadId}
+                fecha={fecha}
+                reportado={[datos.categoria, datos.sintoma].filter(Boolean).join(' · ') || undefined}
               />
             )}
           </Chat>
