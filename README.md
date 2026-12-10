@@ -6,7 +6,7 @@
 
 Hackatón Bécalos Traxión Tech Challenge 2026 · Eje 3 · Mantenimiento predictivo de flota
 
-[Demo en vivo](https://traxion-flota.vercel.app/) · [Requerimientos](REQUERIMIENTOS.md) · [Reglas de riesgo](docs/reglas_de_riesgo.md) · [Guías del equipo](docs/tareas/)
+[Demo en vivo](https://traxion-flota.vercel.app/) · [Requerimientos](REQUERIMIENTOS.md) · [Reglas de riesgo](docs/reglas_de_riesgo.md) · [Bitácora de IA](BITACORA_IA.md)
 
 </div>
 
