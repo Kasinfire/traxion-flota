@@ -3,6 +3,7 @@ import cors from 'cors';
 import { env } from './config/env.js';
 import { manejarErrores, rutaNoEncontrada } from './middlewares/errores.js';
 import { agendaRoutes } from './routes/agenda.routes.js';
+import { agenteRoutes } from './routes/agente.routes.js';
 import { evaluacionesRoutes } from './routes/evaluaciones.routes.js';
 import { sesionRoutes } from './routes/sesion.routes.js';
 import { unidadesRoutes } from './routes/unidades.routes.js';
@@ -21,7 +22,7 @@ app.use('/api/sesion', sesionRoutes);
 app.use('/api/unidades', unidadesRoutes);
 app.use('/api/evaluaciones', evaluacionesRoutes);
 app.use('/api/agenda', agendaRoutes);
-// Pendiente (Ivy): app.use('/api/agente', agenteRoutes);
+app.use('/api/agente', agenteRoutes);
 
 app.use(rutaNoEncontrada);
 app.use(manejarErrores);

@@ -30,8 +30,16 @@ const ETIQUETA_DATO = {
   visibilidad_tapada: 'Te tapa la vista',
   fecha_cambio_balatas: 'Balatas',
 };
-// `sistema` es para el motor de reglas; coordinación ve `categoria` (Reporte sobre).
-const OCULTOS = ['sistema'];
+// Filas del panel a partir de datos_extraidos del agente. `datos_extra` va anidado y se muestra
+// campo por campo; `no_sabe` y `texto_original` no se muestran. `sistema` solo aparece si no
+// hay `categoria` (coordinación ve el texto que eligió el operador).
+const filasDelPanel = (datos) => {
+  const { datos_extra: extra, no_sabe: _noSabe, texto_original: _texto, ...resto } = datos ?? {};
+  if (resto.categoria) delete resto.sistema;
+  return [...Object.entries(resto), ...Object.entries(extra ?? {})].filter(
+    ([, v]) => v === null || ['string', 'number', 'boolean'].includes(typeof v),
+  );
+};
 
 // null es "No sé" (nunca 0). Se muestra como "No sabe".
 const valorDato = (clave, valor) => {
@@ -75,7 +83,11 @@ export default function Reportar() {
         datos_extraidos: datos,
       });
       setDatos(respuesta.datos_extraidos ?? datos);
-      if (respuesta.tipo === 'resultado') {
+      if (respuesta.tipo === 'error') {
+        // El asistente no pudo contestar: se quita el mensaje para que el operador lo reenvíe.
+        setMensajes(mensajes);
+        setError(respuesta.mensaje);
+      } else if (respuesta.tipo === 'resultado') {
         // El resultado se muestra en su tarjeta, no como burbuja: la explicación va dentro de ella.
         setMensajes(nuevos);
         setFinal({
@@ -99,7 +111,7 @@ export default function Reportar() {
   };
 
   const ruta = unidad?.ruta;
-  const filas = Object.entries(datos).filter(([clave]) => !OCULTOS.includes(clave));
+  const filas = filasDelPanel(datos);
 
   return (
     <Layout
@@ -171,7 +183,11 @@ export default function Reportar() {
                 origen={final.origen}
                 unidad={unidadId}
                 fecha={fecha}
-                reportado={[datos.categoria, datos.sintoma].filter(Boolean).join(' · ') || undefined}
+                reportado={
+                  [datos.categoria ?? NOMBRE_SISTEMA[datos.sistema], datos.sintoma]
+                    .filter(Boolean)
+                    .join(' · ') || undefined
+                }
               />
             )}
           </Chat>
