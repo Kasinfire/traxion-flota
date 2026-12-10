@@ -24,6 +24,14 @@ export const AVISO_OPERADOR = {
   baja: 'Reporte enviado. Coordinación decide si la unidad sale.',
 };
 
+// Lo que ve el operador (UX-15): la gravedad en palabras y la urgencia que corresponde al nivel
+// cuando el resultado llega sin `urgencia_nivel`. Una regla de seguridad siempre es inmediata.
+export const GRAVEDAD_OPERADOR = {
+  rojo: 'Gravedad alta',
+  amarillo: 'Gravedad media',
+  verde: 'Gravedad baja',
+};
+export const URGENCIA_POR_NIVEL = { rojo: 'alta', amarillo: 'media', verde: 'baja' };
 export const CONFIANZA = { alta: 'Alta', media: 'Media', baja: 'Baja' };
 
 export const estiloNivel = (nivel) => NIVELES[nivel] ?? NIVELES.amarillo;

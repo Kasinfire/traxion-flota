@@ -1,3 +1,4 @@
+import MenuUsuario from '../components/MenuUsuario.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { Boton, Layout, Tarjeta } from '../components/base';
 import OrdenTaller from '../components/taller/OrdenTaller.jsx';
@@ -43,13 +44,13 @@ export default function Taller() {
 
   if (error)
     return (
-      <Layout>
+      <Layout className="taller" usuario={<MenuUsuario />}>
         <ErrorCarga error={error} reintentar={cargar} />
       </Layout>
     );
   if (!ordenes)
     return (
-      <Layout>
+      <Layout className="taller" usuario={<MenuUsuario />}>
         <Tarjeta>Cargando órdenes…</Tarjeta>
       </Layout>
     );
@@ -60,7 +61,7 @@ export default function Taller() {
   const siguiente = abiertas.find((u) => u.id !== elegida)?.id ?? null;
 
   return (
-    <Layout>
+    <Layout className="taller" usuario={<MenuUsuario />}>
       <header className="taller-encabezado">
         <div style={{ flex: 1 }}>
           <h1 className="titulo-unidad">Órdenes de hoy</h1>
