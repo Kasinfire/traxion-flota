@@ -16,6 +16,8 @@ El operador cuenta lo que nota en su unidad, un asistente con IA lo convierte en
 
 > **La IA entiende y explica. Las reglas deciden. Las personas validan.**
 
+<p align="center"><img src="docs/capturas/flota.png" alt="Vista de flota de coordinación" width="100%"></p>
+
 ## Índice
 
 1. [El problema](#1-el-problema)
@@ -84,15 +86,31 @@ Cada perfil entra con su número de empleado en `/`. El logo de MILLA regresa a 
    "No sé" siempre es una respuesta válida. A la derecha, el panel "Lo que recibe coordinación" se llena en vivo con el operador, la fecha, la hora y cada dato. Un "No sé" aparece como "No sabe".
 3. **Resultado.** Muestra la gravedad en palabras (alta, media o baja), el semáforo, la urgencia, el aviso de seguridad y la explicación con su etiqueta: "Explicación generada por IA" o "Explicación automática". El operador no ve puntaje ni códigos de reglas, y ningún texto dice "puedes salir".
 
+<table>
+<tr>
+<td width="50%"><b>Reportes de la unidad</b><br><img src="docs/capturas/mis-reportes.png" alt="Reportes de la unidad del operador" width="100%"></td>
+<td width="50%"><b>Chat con el asistente</b><br><img src="docs/capturas/reportar.png" alt="Chat del operador con el asistente MILLA" width="100%"></td>
+</tr>
+</table>
+
 ### Coordinación
 
 La flota aparece ordenada por prioridad ([reglas 10.1](docs/reglas_de_riesgo.md#101-orden-de-prioridad-en-la-tabla-de-flota)). En el detalle de cada unidad se ve el nivel y por qué, los datos que faltan, el costo de esperar ([reglas 13.1](docs/reglas_de_riesgo.md#131-costo-de-esperar-rf-23)) y la sugerencia de reasignar la ruta ([reglas 13.2](docs/reglas_de_riesgo.md#132-reasignación-de-ruta-rf-24)). Desde ahí coordinación corrige datos, programa la unidad en una bahía y la libera después del servicio o la regresa al taller con un comentario.
+
+<table>
+<tr>
+<td width="50%"><b>Detalle de unidad</b><br><img src="docs/capturas/unidad.png" alt="Detalle de la unidad U-07" width="100%"></td>
+<td width="50%"><b>Reportes de evaluación</b><br><img src="docs/capturas/reportes.png" alt="Reporte de evaluación con las reglas que se cumplieron" width="100%"></td>
+</tr>
+</table>
 
 Si el backend no responde, la flota se muestra desde `frontend/public/flota_respaldo.json` en modo de solo lectura y la pantalla lo avisa.
 
 ### Taller
 
 El técnico ve las órdenes del día, registra lo que encontró y los costos, y responde si la alerta de MILLA era correcta: sí, en parte o no. Esa respuesta es el primer dato para medir qué tan buenas son las alertas.
+
+<p align="center"><img src="docs/capturas/taller.png" alt="Órdenes del día en taller" width="100%"></p>
 
 ## 4. Motor de riesgo
 
@@ -170,6 +188,8 @@ El taller responde si cada alerta era correcta (sí, en parte o no). Con ese his
 ## 7. Probar la demo
 
 Entra a **[traxion-flota.vercel.app](https://traxion-flota.vercel.app/)**. El backend gratuito de Render se duerme si no se usa, así que la primera carga puede tardar alrededor de un minuto.
+
+<p align="center"><img src="docs/capturas/inicio.png" alt="Pantalla de entrada con los números de prueba" width="100%"></p>
 
 | Perfil | Número de empleado | Segundo dato | Qué probar |
 |---|---|---|---|
