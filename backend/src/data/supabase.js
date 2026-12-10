@@ -11,14 +11,27 @@ async function consulta(promesa) {
   return data;
 }
 
-async function ultimosReportes(ids) {
+// Todos los reportes de cada unidad, del más nuevo al más viejo. Sin la conversación completa:
+// pesa mucho y ninguna pantalla de la flota la usa.
+async function reportesPorUnidad(ids) {
   const reportes = await consulta(
-    supabase.from('reportes').select('*').in('unidad_id', ids).order('fecha', { ascending: false }),
+    supabase
+      .from('reportes')
+      .select('id, unidad_id, numero_empleado, canal, texto_original, datos_extraidos, fecha')
+      .in('unidad_id', ids)
+      .order('fecha', { ascending: false }),
   );
   const porUnidad = {};
-  for (const r of reportes) porUnidad[r.unidad_id] ??= r;
+  for (const r of reportes) (porUnidad[r.unidad_id] ??= []).push(r);
   return porUnidad;
 }
+
+const conReportes = (u, reportes, servicio) => ({
+  ...u,
+  reportes: reportes ?? [],
+  ultimo_reporte: reportes?.[0] ?? null,
+  ultimo_servicio: servicio ?? null,
+});
 
 async function ultimosServicios(ids) {
   const servicios = await consulta(
@@ -37,21 +50,20 @@ export const supabaseDatos = {
   listarUnidades: async () => {
     const unidades = await consulta(supabase.from('unidades').select(CAMPOS_UNIDAD).order('id'));
     const ids = unidades.map((u) => u.id);
-    const [reportes, servicios] = await Promise.all([ultimosReportes(ids), ultimosServicios(ids)]);
-    return unidades.map((u) => ({
-      ...u,
-      ultimo_reporte: reportes[u.id] ?? null,
-      ultimo_servicio: servicios[u.id] ?? null,
-    }));
+    const [reportes, servicios] = await Promise.all([
+      reportesPorUnidad(ids),
+      ultimosServicios(ids),
+    ]);
+    return unidades.map((u) => conReportes(u, reportes[u.id], servicios[u.id]));
   },
   obtenerUnidad: async (id) => {
     const [u] = await consulta(supabase.from('unidades').select(CAMPOS_UNIDAD).eq('id', id));
     if (!u) return null;
     const [reportes, servicios] = await Promise.all([
-      ultimosReportes([id]),
+      reportesPorUnidad([id]),
       ultimosServicios([id]),
     ]);
-    return { ...u, ultimo_reporte: reportes[id] ?? null, ultimo_servicio: servicios[id] ?? null };
+    return conReportes(u, reportes[id], servicios[id]);
   },
   catalogos: async () => ({
     codigos_falla: await consulta(supabase.from('codigos_falla').select('*')),

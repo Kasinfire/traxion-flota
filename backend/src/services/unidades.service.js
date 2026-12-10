@@ -3,13 +3,19 @@ import costos from '../config/costos.json' with { type: 'json' };
 import { datos } from '../data/index.js';
 import { desgloseCosto } from '../rules/costos.js';
 import { candidatasReasignacion } from '../rules/reasignacion.js';
+import { reportesPendientes } from '../rules/riesgo.js';
 import { DATOS_EXTRA } from '../rules/config.js';
 import { buscarCodigo, validarUnidad } from '../rules/validacion.js';
 import { ErrorApp } from '../utils/errores.js';
 import { hoyFlota } from '../utils/fechas.js';
 import { cerrarCita, citaAbierta, sugerencia } from './agenda.service.js';
 import { servicioActual } from './taller.service.js';
-import { evaluacionActual, evaluarFlota, evaluarTodas } from './evaluaciones.service.js';
+import {
+  evaluacionActual,
+  evaluarFlota,
+  evaluarPorSistema,
+  evaluarTodas,
+} from './evaluaciones.service.js';
 
 // `estado` acepta uno o varios separados por coma, por ejemplo 'programada,en_taller' para el taller.
 export async function listarFlota({ estado } = {}) {
@@ -57,6 +63,16 @@ function devolucionDe(unidad) {
   return { comentario: s.comentario_devolucion, fecha: s.devuelto_en };
 }
 
+// Historial de reportes del operador con su estado. Pendiente: posterior al último servicio.
+// Mientras la base no guarde qué reporte resolvió cada servicio, un servicio cierra los anteriores.
+function historialReportes(unidad) {
+  const pendientes = new Set(reportesPendientes(unidad).map((r) => r.id));
+  return (unidad.reportes ?? []).map(({ conversacion, ...r }) => ({
+    ...r,
+    estado: pendientes.has(r.id) ? 'pendiente' : 'resuelto',
+  }));
+}
+
 // Detalle para la vista de unidad y para la herramienta obtener_unidad del agente.
 export async function obtenerDetalle(id) {
   const unidad = await buscar(id);
@@ -66,6 +82,8 @@ export async function obtenerDetalle(id) {
   const enOrden = ['programada', 'en_taller'].includes(unidad.estado_mantenimiento);
   return {
     ...unidad,
+    reportes: historialReportes(unidad),
+    sistemas_evaluados: evaluarPorSistema(unidad, { codigos_falla, rutas }),
     servicio_actual: await conTecnico(servicioActual(unidad)),
     devolucion: devolucionDe(unidad),
     cita: enOrden ? cita : null,

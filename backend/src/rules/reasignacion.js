@@ -1,7 +1,7 @@
 // Candidatas para cubrir la ruta de una unidad roja (docs/reglas_de_riesgo.md, 13.2). Función pura.
 // `roja` y cada elemento de `flota` traen la unidad completa (con ruta, códigos y último reporte)
 // y su evaluación actual: { unidad, evaluacion }.
-import { evaluarUnidad, reporteVigente } from './riesgo.js';
+import { evaluarConReportes } from './riesgo.js';
 
 const RUTAS_EXIGENTES = ['sierra', 'carga_pesada'];
 
@@ -22,12 +22,7 @@ export function candidatasReasignacion(roja, flota, catalogos, hoy = new Date())
     )
     .map(({ unidad }) => {
       // Se recalcula su riesgo como si ya tuviera la ruta exigente. Solo sirve si sigue en verde.
-      const proyectada = evaluarUnidad(
-        { ...unidad, ruta: roja.unidad.ruta },
-        reporteVigente(unidad),
-        catalogos,
-        hoy,
-      );
+      const proyectada = evaluarConReportes({ ...unidad, ruta: roja.unidad.ruta }, catalogos, hoy);
       return {
         id: unidad.id,
         ruta_actual: unidad.ruta,

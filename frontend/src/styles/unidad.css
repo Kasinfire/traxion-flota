@@ -22,7 +22,7 @@
 
 /* Estado por sistema */
 .sistemas-con-autobus { display: grid; grid-template-columns: minmax(180px, 250px) minmax(0, 1fr); gap: var(--espacio-4); align-items: center; }
-.sistemas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sistemas { display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
 @media (max-width: 700px) { .sistemas-con-autobus { grid-template-columns: minmax(0, 1fr); } .sistemas-con-autobus .autobus-iso { max-height: 170px; } .sistemas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sistema { background: var(--superficie-suave); border-radius: var(--radio-md); padding: 12px 14px; }
 .sistema-alerta, .sistema-alerta .texto-suave { color: var(--texto-invertido); }
@@ -69,3 +69,81 @@
 
 /* Aire entre las barras del puntaje y la explicación de la regla */
 .desglose + .nota { margin-top: var(--espacio-5); }
+
+/* Reportes del operador (historial) */
+.historial-encabezado { display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-3); flex-wrap: wrap; margin-bottom: var(--espacio-3); }
+.historial-encabezado .tarjeta-titulo { margin: 0; }
+.historial-reportes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.historial-reportes > li { border-radius: 16px; }
+.historial-reportes > li.reporte-abierto { background: var(--superficie-suave); }
+.reporte-fila { width: 100%; display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 16px; align-items: center; gap: var(--espacio-3); padding: 10px 12px; border: 0; background: none; border-radius: 16px; font: inherit; color: var(--tinta); text-align: left; cursor: pointer; min-height: var(--toque); }
+.reporte-fila:hover { background: var(--superficie-suave); }
+.reporte-fila:focus-visible { outline: 2px solid var(--marca); outline-offset: -2px; }
+.reporte-punto { width: 10px; height: 10px; border-radius: var(--radio-pildora); }
+.reporte-pendiente { background: var(--rojo); }
+.reporte-resuelto { background: var(--verde); }
+.reporte-principal { display: flex; flex-direction: column; min-width: 0; }
+.reporte-sistema { font-weight: 600; }
+.reporte-resumen { font-size: var(--texto-sm); color: var(--tinta-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reporte-cuando { display: flex; flex-direction: column; align-items: flex-end; text-align: right; white-space: nowrap; }
+.reporte-estado { font-size: var(--texto-sm); font-weight: 600; }
+.reporte-estado-pendiente { color: var(--rojo-texto); }
+.reporte-estado-resuelto { color: var(--verde-texto); }
+.reporte-chevron { color: var(--tinta-suave); }
+.reporte-detalle { padding: 0 12px 14px 36px; }
+.reporte-detalle p { margin: 0 0 var(--espacio-1); }
+.reporte-original { font-size: var(--texto-md); }
+.reporte-datos { list-style: none; margin: var(--espacio-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.reporte-datos li { background: var(--superficie); border-radius: var(--radio-pildora); padding: 5px 12px; font-size: var(--texto-xs); }
+.reporte-datos strong { font-weight: 600; }
+
+/* Detalle en bento (mismo lenguaje que Flota). Arriba: riesgo, sistemas y la orden si hay algo que
+   mandar al taller. Abajo: dos columnas que se reparten solas, sin huecos aunque falten tarjetas. */
+.unidad-titulo-fila { display: flex; align-items: center; gap: var(--espacio-3); flex-wrap: wrap; }
+.unidad-arriba { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); gap: var(--espacio-4); }
+.unidad-abajo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--espacio-4); align-items: stretch; }
+/* Alto fijo cuando hay lista (reportes u opciones de reasignación): cambiar de pestaña, abrir un
+   reporte o «Ver más» no mueve el cuadro, se hace scroll adentro. Sin lista, la fila es de un renglón. */
+.unidad-abajo > .tarjeta { min-height: 0; }
+.unidad-abajo.con-lista > .tarjeta { height: 380px; }
+.tarjeta-historial { display: flex; flex-direction: column; }
+.tarjeta-historial .historial-reportes { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.tarjeta-historial > .nota { flex: none; }
+.unidad-abajo > .tarjeta-accion { display: flex; flex-direction: column; }
+.tarjeta-accion > .tarjeta-cuerpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; display: flex; flex-direction: column; gap: var(--espacio-3); margin-top: var(--espacio-3); }
+.tarjeta-accion > .tarjeta-cuerpo > * { margin: 0; }
+.unidad-tres { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--espacio-4); align-items: stretch; }
+@media (max-width: 1300px) { .unidad-tres { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .unidad-tres > :first-child { grid-column: 1 / -1; } }
+/* Datos de la unidad a todo lo ancho: los seis campos en una fila en pantallas anchas. */
+@media (min-width: 1200px) { .unidad-datos .tres-columnas { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 1100px) {
+    .unidad-arriba, .unidad-abajo, .unidad-tres { grid-template-columns: minmax(0, 1fr); }
+}
+
+.tarjeta-riesgo { display: flex; flex-direction: column; }
+.riesgo-numero { margin-top: var(--espacio-4); font-size: 72px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.riesgo-numero span { font-size: 28px; letter-spacing: -0.01em; }
+.riesgo-urgencia { margin: var(--espacio-3) 0 0; font-weight: 600; }
+.riesgo-origen { margin: var(--espacio-1) 0 0; font-size: var(--texto-md); line-height: 1.45; max-width: 34ch; }
+.riesgo-ruta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espacio-2); margin: var(--espacio-4) 0 0; font-size: var(--texto-sm); }
+.pastilla-oscura { background: var(--tinta); color: var(--texto-invertido); border-radius: var(--radio-pildora); padding: 5px 12px; font-weight: 500; }
+.pastilla-chica { display: inline-block; border-radius: var(--radio-pildora); padding: 5px 10px; font-size: var(--texto-xs); font-weight: 600; }
+
+.tarjeta-sistemas .sistemas-con-autobus { grid-template-columns: minmax(160px, 240px) minmax(0, 1fr); margin-top: var(--espacio-3); }
+.tarjeta-sistemas .autobus-iso { max-height: 190px; width: 100%; }
+.sistemas-columna { display: flex; flex-direction: column; gap: 6px; }
+
+.tarjeta-orden { display: flex; flex-direction: column; }
+.orden-lista { list-style: none; margin: var(--espacio-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.orden-lista label { display: flex; align-items: center; gap: 10px; min-height: var(--toque); padding: 0 12px; border-radius: 12px; background: var(--superficie-suave); font-weight: 500; cursor: pointer; }
+.orden-lista input { width: 18px; height: 18px; margin: 0; accent-color: var(--marca); }
+.orden-acciones { margin-top: auto; padding-top: var(--espacio-3); display: flex; flex-direction: column; }
+.orden-acciones .boton { width: 100%; justify-content: center; }
+.orden-acciones .nota { margin-top: var(--espacio-2); }
+.desglose-solo { grid-template-columns: minmax(0, 1fr); }
+.boton-texto { align-self: flex-start; border: 0; background: none; padding: var(--espacio-2) 0; font: inherit; font-size: var(--texto-sm); font-weight: 500; color: var(--marca-oscura); cursor: pointer; min-height: var(--toque); }
+.boton-texto:hover { text-decoration: underline; }
+
+.orden-vacia { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: var(--espacio-1); margin-top: var(--espacio-3); padding: var(--espacio-4); border: 1px dashed var(--borde, #d9ddd6); border-radius: 16px; text-align: center; font-size: var(--texto-md); line-height: 1.45; }
+.orden-enviada { display: flex; align-items: center; gap: 10px; min-height: var(--toque); padding: 0 12px; border-radius: 12px; background: var(--superficie-suave); font-weight: 500; }
+.orden-enviada > span { color: var(--verde-texto); font-weight: 700; }

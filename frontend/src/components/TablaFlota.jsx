@@ -1,9 +1,8 @@
-
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CONFIANZA, NIVELES, URGENCIA_CORTA } from '../lib/niveles.js';
 import { CONDICION_RUTA } from '../lib/textos.js';
-import { motivo, requiereAtencion } from '../lib/flota.js';
+import { bandeja, motivo, origenAtencion } from '../lib/flota.js';
 
 // Estado de seguimiento de cada unidad.
 const ESTADO_CORTO = {
@@ -12,6 +11,13 @@ const ESTADO_CORTO = {
   en_taller: 'En taller',
   liberada: 'Liberada',
 };
+
+// Pestañas: solo lo activo. Lo resuelto se consulta en el historial de cada unidad.
+const PESTANAS = [
+  { id: 'pendiente', nombre: 'Pendientes', vacio: 'No hay pendientes sin programar.' },
+  { id: 'taller', nombre: 'En taller', vacio: 'Ninguna unidad está en taller.' },
+  { id: 'validar', nombre: 'Por validar', vacio: 'El taller no ha enviado resultados.' },
+];
 
 // Cantidad máxima de unidades visibles por página.
 const UNIDADES_POR_PAGINA = 8;
@@ -28,14 +34,10 @@ const normalizar = (texto) =>
 
 // Lista de prioridad (RF-19, RF-20).
 // Conserva el orden establecido por el backend.
-export default function TablaFlota({
-  flota,
-  seleccionada,
-  onSeleccionar,
-}) {
-  const atencion = flota.filter(requiereAtencion);
+export default function TablaFlota({ flota, seleccionada, onSeleccionar }) {
+  const cuenta = (id) => flota.filter((u) => bandeja(u) === id).length;
 
-  const [vista, setVista] = useState('atencion');
+  const [vista, setVista] = useState('pendiente');
   const [pagina, setPagina] = useState(0);
   const [buscar, setBuscar] = useState('');
 
@@ -45,13 +47,14 @@ export default function TablaFlota({
 
   const consulta = normalizar(buscar);
 
-  const base = vista === 'atencion' ? atencion : flota;
+  const base = flota.filter((u) => bandeja(u) === vista);
 
   const todas = base.filter((u) => {
     const texto = normalizar(
       [
         u.id,
         motivo(u.evaluacion),
+        origenAtencion(u),
         u.ruta?.nombre,
         u.ruta?.condicion,
         CONDICION_RUTA[u.ruta?.condicion],
@@ -63,37 +66,22 @@ export default function TablaFlota({
 
     const numero = consulta.replace(/^u-?/, '');
 
-    const coincideNumero =
-      /^\d+$/.test(numero) &&
-      u.id === `U-${numero.padStart(2, '0')}`;
+    const coincideNumero = /^\d+$/.test(numero) && u.id === `U-${numero.padStart(2, '0')}`;
 
-    return (
-      !consulta ||
-      texto.includes(consulta) ||
-      coincideNumero
-    );
+    return !consulta || texto.includes(consulta) || coincideNumero;
   });
 
   // ==========================================
   // PAGINACIÓN
   // ==========================================
 
-  const totalPaginas = Math.max(
-    1,
-    Math.ceil(todas.length / UNIDADES_POR_PAGINA),
-  );
+  const totalPaginas = Math.max(1, Math.ceil(todas.length / UNIDADES_POR_PAGINA));
 
-  const paginaActual = Math.min(
-    pagina,
-    totalPaginas - 1,
-  );
+  const paginaActual = Math.min(pagina, totalPaginas - 1);
 
   const inicio = paginaActual * UNIDADES_POR_PAGINA;
 
-  const fin = Math.min(
-    inicio + UNIDADES_POR_PAGINA,
-    todas.length,
-  );
+  const fin = Math.min(inicio + UNIDADES_POR_PAGINA, todas.length);
 
   const filas = todas.slice(inicio, fin);
 
@@ -110,44 +98,28 @@ export default function TablaFlota({
   };
 
   return (
-    <section
-      className="tarjeta bento-atender"
-      aria-labelledby="titulo-atender"
-    >
+    <section className="tarjeta bento-atender" aria-labelledby="titulo-atender">
       {/* ==========================================
           ENCABEZADO Y FILTROS
           ========================================== */}
 
       <header className="tarjeta-encabezado">
-        <h2
-          id="titulo-atender"
-          className="tarjeta-titulo"
-        >
+        <h2 id="titulo-atender" className="tarjeta-titulo">
           Atender primero
         </h2>
 
-        <div
-          className="pestanas"
-          role="group"
-          aria-label="Qué unidades ver"
-        >
-          <button
-            type="button"
-            aria-pressed={vista === 'atencion'}
-            onClick={() => cambiarVista('atencion')}
-            aria-selected={vista === 'atencion'}
-          >
-            Requieren atención ({atencion.length})
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={vista === 'todas'}
-            onClick={() => cambiarVista('todas')}
-            aria-selected={vista === 'todas'}
-          >
-            Todas ({flota.length})
-          </button>
+        <div className="pestanas" role="group" aria-label="Estado de lo que pide atención">
+          {PESTANAS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={vista === p.id}
+              aria-selected={vista === p.id}
+              onClick={() => cambiarVista(p.id)}
+            >
+              {p.nombre} ({cuenta(p.id)})
+            </button>
+          ))}
         </div>
       </header>
 
@@ -155,14 +127,8 @@ export default function TablaFlota({
           BUSCADOR
           ========================================== */}
 
-      <div
-        className="buscar buscar-atender"
-        role="search"
-      >
-        <label
-          htmlFor="buscar-unidad"
-          className="solo-lector"
-        >
+      <div className="buscar buscar-atender" role="search">
+        <label htmlFor="buscar-unidad" className="solo-lector">
           Buscar unidad
         </label>
 
@@ -185,9 +151,7 @@ export default function TablaFlota({
           type="search"
           placeholder="Buscar unidad, falla o ruta..."
           value={buscar}
-          onChange={(e) =>
-            cambiarBusqueda(e.target.value)
-          }
+          onChange={(e) => cambiarBusqueda(e.target.value)}
         />
 
         {buscar && (
@@ -203,14 +167,8 @@ export default function TablaFlota({
       </div>
 
       {consulta && (
-        <p
-          className="buscar-resultados"
-          aria-live="polite"
-        >
-          {todas.length}{' '}
-          {todas.length === 1
-            ? 'unidad encontrada'
-            : 'unidades encontradas'}
+        <p className="buscar-resultados" aria-live="polite">
+          {todas.length} {todas.length === 1 ? 'unidad encontrada' : 'unidades encontradas'}
         </p>
       )}
 
@@ -228,22 +186,10 @@ export default function TablaFlota({
             <li key={u.id}>
               <Link
                 to={`/unidades/${u.id}`}
-                className={`fila-unidad ${
-                  u.id === seleccionada
-                    ? 'fila-activa'
-                    : ''
-                }`}
-                aria-current={
-                  u.id === seleccionada
-                    ? 'true'
-                    : undefined
-                }
-                onMouseEnter={() =>
-                  onSeleccionar(u.id)
-                }
-                onFocus={() =>
-                  onSeleccionar(u.id)
-                }
+                className={`fila-unidad ${u.id === seleccionada ? 'fila-activa' : ''}`}
+                aria-current={u.id === seleccionada ? 'true' : undefined}
+                onMouseEnter={() => onSeleccionar(u.id)}
+                onFocus={() => onSeleccionar(u.id)}
               >
                 {/* Indicador de riesgo */}
                 <span
@@ -266,60 +212,54 @@ export default function TablaFlota({
                   <span className="fila-id">
                     {u.id}
 
-                    <span className="solo-lector">
-                      , {nivel.accion.toLowerCase()}
-                    </span>
-
-                    {u.estado_mantenimiento !==
-                      'sin_accion' && (
-                      <span className="estado-mini">
-                        {
-                          ESTADO_CORTO[
-                            u.estado_mantenimiento
-                          ]
-                        }
-                      </span>
-                    )}
+                    <span className="solo-lector">, {nivel.accion.toLowerCase()}</span>
                   </span>
 
-                  <span
-                    className="fila-motivo"
-                    title={motivo(e)}
-                  >
+                  <span className="fila-motivo" title={motivo(e)}>
                     {motivo(e)}
                   </span>
                 </span>
 
-                {/* Ruta y multiplicador */}
+                {/* Ruta y de dónde salió la atención */}
                 <span className="fila-ruta">
-                  {condicion
-                    ? mayuscula(
-                        CONDICION_RUTA[condicion],
-                      )
-                    : 'Sin ruta'}
-                  , ×{e.multiplicador.toFixed(1)}
-                </span>
-
-                {/* Urgencia y confianza */}
-                <span className="fila-urgencia">
-                  <span
-                    className={`urgencia-${e.urgencia_nivel}`}
-                  >
-                    {URGENCIA_CORTA[e.urgencia_nivel]}
-                  </span>
-
+                  <span>{condicion ? mayuscula(CONDICION_RUTA[condicion]) : 'Sin ruta'}</span>
                   <span
                     className={
-                      e.confianza === 'baja'
-                        ? 'confianza-baja'
-                        : 'fila-confianza'
+                      u.reportes_pendientes ? 'fila-origen' : 'fila-origen fila-origen-milla'
                     }
                   >
-                    Confianza{' '}
-                    {CONFIANZA[
-                      e.confianza
-                    ].toLowerCase()}
+                    {origenAtencion(u)}
                   </span>
+                </span>
+
+                {/* Urgencia, estado del taller o resultado por validar */}
+                <span className="fila-urgencia">
+                  {vista === 'pendiente' && (
+                    <>
+                      <span className={`urgencia-${e.urgencia_nivel}`}>
+                        {URGENCIA_CORTA[e.urgencia_nivel]}
+                      </span>
+                      <span
+                        className={e.confianza === 'baja' ? 'confianza-baja' : 'fila-confianza'}
+                      >
+                        Confianza {CONFIANZA[e.confianza].toLowerCase()}
+                      </span>
+                    </>
+                  )}
+                  {vista === 'taller' && (
+                    <>
+                      <span>{ESTADO_CORTO[u.estado_mantenimiento]}</span>
+                      <span className="fila-confianza">
+                        {u.estado_mantenimiento === 'en_taller' ? 'Sin resultado' : 'En agenda'}
+                      </span>
+                    </>
+                  )}
+                  {vista === 'validar' && (
+                    <>
+                      <span className="urgencia-validar">Validar</span>
+                      <span className="fila-confianza">El taller terminó</span>
+                    </>
+                  )}
                 </span>
 
                 {/* Flecha de acceso al detalle */}
@@ -346,9 +286,7 @@ export default function TablaFlota({
           <li className="nota buscar-sin-resultados">
             {consulta
               ? 'No se encontraron unidades con esa búsqueda.'
-              : vista === 'atencion'
-                ? 'Ninguna unidad requiere atención hoy.'
-                : 'No hay unidades registradas.'}
+              : PESTANAS.find((p) => p.id === vista).vacio}
           </li>
         )}
       </ol>
@@ -359,12 +297,8 @@ export default function TablaFlota({
 
       <footer className="atender-pie">
         <div className="atender-paginacion">
-          <span
-            className="paginacion-info"
-            aria-live="polite"
-          >
-            {todas.length ? inicio + 1 : 0}–{fin} de{' '}
-            {todas.length} unidades
+          <span className="paginacion-info" aria-live="polite">
+            {todas.length ? inicio + 1 : 0}–{fin} de {todas.length} unidades
           </span>
 
           <div className="paginacion-controles">
@@ -374,9 +308,7 @@ export default function TablaFlota({
               className="paginacion-flecha"
               aria-label="Página anterior"
               disabled={paginaActual === 0}
-              onClick={() =>
-                setPagina(paginaActual - 1)
-              }
+              onClick={() => setPagina(paginaActual - 1)}
             >
               <svg
                 width="18"
@@ -403,12 +335,8 @@ export default function TablaFlota({
               type="button"
               className="paginacion-flecha"
               aria-label="Página siguiente"
-              disabled={
-                paginaActual >= totalPaginas - 1
-              }
-              onClick={() =>
-                setPagina(paginaActual + 1)
-              }
+              disabled={paginaActual >= totalPaginas - 1}
+              onClick={() => setPagina(paginaActual + 1)}
             >
               <svg
                 width="18"
@@ -428,9 +356,9 @@ export default function TablaFlota({
         </div>
 
         <p className="nota leyenda">
-          Inmediata: no vuelve a ruta hasta inspección.
-          F-01 y F-02: subió a Revisar por servicio
-          vencido o datos faltantes.
+          Inmediata: no vuelve a ruta hasta inspección. Alerta de MILLA: sin reporte del operador,
+          la marcaron las reglas (servicio vencido, datos faltantes o códigos). Lo resuelto queda en
+          el historial de cada unidad.
         </p>
       </footer>
     </section>

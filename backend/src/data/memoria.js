@@ -33,6 +33,7 @@ function armar(u) {
     codigos: tablas.unidad_codigos
       .filter((c) => c.unidad_id === u.id)
       .map(({ codigo, activo, fecha_detectado }) => ({ codigo, activo, fecha_detectado })),
+    reportes: copia(reportes),
     ultimo_reporte: copia(reportes[0] ?? null),
     ultimo_servicio: copia(tablas.servicios.findLast((s) => s.unidad_id === u.id) ?? null),
   };

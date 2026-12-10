@@ -15,7 +15,7 @@ const hora = (m) =>
 
 // Programar la unidad en el taller (RF-25, reglas 13.4): bahía, hora y duración sobre la agenda real
 // del día. MILLA sugiere la bahía del especialista y el primer hueco; coordinación decide.
-export default function ProgramarTaller({ unidad, onCerrar, onProgramado }) {
+export default function ProgramarTaller({ unidad, sistemas, onCerrar, onProgramado }) {
   const e = unidad.evaluacion;
   const sugerida = unidad.sugerencia_taller ?? {};
   const [fecha, setFecha] = useState(hoy());
@@ -23,7 +23,7 @@ export default function ProgramarTaller({ unidad, onCerrar, onProgramado }) {
   const [bahia, setBahia] = useState(sugerida.bahia ?? '1');
   const [inicio, setInicio] = useState(sugerida.hora_inicio ?? '08:00');
   const [duracion, setDuracion] = useState(sugerida.duracion_horas ?? 3);
-  const [indicaciones, setIndicaciones] = useState(textoInicial(unidad));
+  const [indicaciones, setIndicaciones] = useState(textoInicial(unidad, sistemas));
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(null);
 
@@ -191,10 +191,15 @@ export default function ProgramarTaller({ unidad, onCerrar, onProgramado }) {
 }
 
 // Lo que ya sabe MILLA, para que el técnico no empiece de cero.
-function textoInicial(unidad) {
+// `sistemas`: los que coordinación dejó en la orden; sin lista, el sistema principal.
+function textoInicial(unidad, sistemas) {
   const e = unidad.evaluacion;
-  const sistema = NOMBRE_SISTEMA[e.sistema_principal]?.toLowerCase();
-  const partes = [sistema ? `Revisar ${sistema}.` : 'Revisión general.'];
+  const nombres = (sistemas?.length ? sistemas : [e.sistema_principal])
+    .map((s) => NOMBRE_SISTEMA[s]?.toLowerCase())
+    .filter(Boolean);
+  const lista =
+    nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0];
+  const partes = [lista ? `Revisar ${lista}.` : 'Revisión general.'];
   if (e.faltantes.includes('codigo_exacto')) partes.push('Confirmar código exacto.');
   if (e.faltantes.includes('fecha_cambio_balatas')) partes.push('Revisar estado de balatas.');
   const texto = unidad.ultimo_reporte?.texto_original;
