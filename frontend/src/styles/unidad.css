@@ -63,6 +63,11 @@
 .paso-numero { width: 28px; height: 28px; border-radius: var(--radio-pildora); display: grid; place-items: center; font-size: var(--texto-sm); font-weight: 600; flex: none; background: var(--fondo); color: var(--tinta-suave); }
 .paso-hecho .paso-numero { background: var(--marca); color: var(--texto-invertido); }
 .paso-actual .paso-numero { background: var(--amarillo); color: var(--texto-invertido); }
+/* El paso actual usa el color de su etiqueta en "Taller de hoy" (flota): programada, en taller
+   (verde) y respuesta recibida (morado, como "Por validar"). */
+.paso-actual-1 .paso-numero { background: var(--tinta); }
+.paso-actual-2 .paso-numero { background: var(--marca); }
+.paso-actual-3 .paso-numero { background: var(--violeta-texto); }
 .paso-titulo { font-size: var(--texto-md); }
 .paso-siguiente .paso-titulo { color: var(--tinta-suave); }
 .paso .texto-suave { font-size: var(--texto-xs); }
