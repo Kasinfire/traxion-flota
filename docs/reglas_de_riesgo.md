@@ -242,6 +242,17 @@ Cuando una regla de piso cambia el nivel, se dice en la explicación, por ejempl
 - **Faltantes con regla de seguridad.** Si hay `regla_seguridad`, ningún dato faltante puede cambiar la acción. La interfaz lo dice ("con la regla S-03 activa, estos datos no cambian la acción"). Sin regla de seguridad, si aplica F-02 la interfaz dice que la unidad no baja de amarillo mientras falten datos.
 - **Regla de piso visible.** Si `reglas_piso_aplicadas` no está vacío, el detalle muestra el nivel por puntaje y el nivel final, por ejemplo "Verde 39 → Revisar por F-02".
 
+### 10.1 Orden de prioridad en la tabla de flota
+
+1. Unidades con regla de seguridad (`regla_seguridad` distinto de `null`)
+2. Nivel, de rojo a verde
+3. Puntaje, de mayor a menor
+4. En empate, primero confianza `baja`, luego `media`, luego `alta`
+
+Así una unidad con S-02 y puntaje 20 aparece arriba de una roja con 75. Un puntaje menor puede tener más prioridad.
+
+---
+
 ### 10.2 Lo que ve el operador
 
 El operador ve el resultado simplificado: semáforo, acción, urgencia y un aviso según `urgencia_nivel`. No ve puntaje, factores ni IDs de reglas. El coordinador ve el resultado completo.
@@ -253,17 +264,6 @@ El operador ve el resultado simplificado: semáforo, acción, urgencia y un avis
 | `media` o `baja` | "Reporte enviado. Coordinación decide si la unidad sale" |
 
 Ningún aviso dice "puedes salir". Verde no es autorización de circulación.
-
-### 10.1 Orden de prioridad en la tabla de flota
-
-1. Unidades con regla de seguridad (`regla_seguridad` distinto de `null`)
-2. Nivel, de rojo a verde
-3. Puntaje, de mayor a menor
-4. En empate, primero confianza `baja`, luego `media`, luego `alta`
-
-Así una unidad con S-02 y puntaje 20 aparece arriba de una roja con 75. Un puntaje menor puede tener más prioridad.
-
----
 
 ## 11. Formato de salida del motor
 
