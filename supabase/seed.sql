@@ -1,6 +1,6 @@
 -- Generado por backend/scripts/generar_seed.js desde backend/src/data/semilla.js. No lo edites a mano.
 -- Córrelo en el SQL Editor de Supabase después de schema.sql. Borra los datos anteriores.
-truncate servicios, agenda_taller, evaluaciones, reportes, unidad_codigos, unidades, empleados, codigos_falla, rutas restart identity cascade;
+truncate servicios, agenda_taller, evaluaciones, reportes, unidad_codigos, unidades, empleados, codigos_falla, rutas, costos_sistema restart identity cascade;
 
 insert into rutas (id, nombre, condicion) values
   ('R-01', 'Ruta 1', 'ciudad'),
@@ -33,6 +33,14 @@ insert into codigos_falla (codigo, sistema, descripcion, gravedad) values
   ('P0401', 'motor', 'Flujo insuficiente en recirculación de gases', 'baja'),
   ('P0562', 'electrico', 'Voltaje bajo del sistema', 'media'),
   ('B1325', 'electrico', 'Batería con carga baja', 'baja');
+
+insert into costos_sistema (sistema, preventivo, correctivo, grua, dias_fuera_correctivo, costo_dia_unidad_parada) values
+  ('frenos', 8000, 35000, 12000, 4, 6000),
+  ('motor', 12000, 90000, 12000, 10, 6000),
+  ('direccion', 6000, 30000, 12000, 3, 6000),
+  ('llantas', 5000, 15000, 8000, 1, 6000),
+  ('electrico', 3000, 12000, 8000, 2, 6000),
+  ('general', 6000, 30000, 10000, 3, 6000);
 
 insert into unidades (id, tipo_unidad, marca, modelo, anio, km_totales, km_desde_servicio, intervalo_servicio_km, fecha_ultimo_servicio, fecha_lectura_codigos, eventos_bruscos_100km, ruta_id, estado_mantenimiento, cubre_ruta_de, datos_extra) values
   ('U-07', 'autobus', 'Volvo', '9700', 2019, 412000, 82000, 50000, '2026-03-02', '2026-12-08', 2, 'R-12', 'sin_accion', null, '{}'::jsonb),

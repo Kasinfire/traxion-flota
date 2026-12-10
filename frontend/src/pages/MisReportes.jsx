@@ -11,7 +11,7 @@ import '../styles/misreportes.css';
 // Historial de la unidad del operador (wireframe 5). Es la pantalla a la que llega al entrar:
 // desde aquí empieza un reporte nuevo. Solo muestra reportes de la unidad con la que entró.
 // Cada reporte dice quién lo hizo, cuándo (fecha y hora) y su gravedad (semáforo y barra de color).
-// La página no sabe si api.misReportes es simulado o real.
+// Los datos salen de la base: GET /api/unidades/:id/reportes.
 const PASOS = ['Enviado', null, 'En taller', 'Atendido']; // null = "{coordinadora} lo vio"
 const ESTADO = {
   enviado: 'Enviado',
@@ -98,7 +98,7 @@ export default function MisReportes() {
           />
           <Anteriores lista={historial.anteriores} numero={sesion.numero} unidadId={unidadId} />
         </div>
-        {historial.actual && (
+        {historial.actual?.pendientes.length > 0 && (
           <Tarjeta titulo={`Para que ${unidadId} vuelva a ruta`}>
             <ul className="pendientes">
               {historial.actual.pendientes.map((p) => (
@@ -188,7 +188,7 @@ function Anteriores({ lista, numero, unidadId }) {
         <ul className="anteriores">
           {lista.map((r) => (
             <li
-              key={r.fecha}
+              key={r.id}
               className={`anterior ${atendido(r) ? "" : "pendiente"}`.trim()}
               style={barra(r.nivel)}
             >

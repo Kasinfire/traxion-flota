@@ -12,6 +12,11 @@ unidadesRoutes.get(
   requierePerfil('coordinacion', 'taller', 'operador'),
   manejar(c.obtener),
 );
+unidadesRoutes.get(
+  '/:id/reportes',
+  requierePerfil('coordinacion', 'taller', 'operador'),
+  manejar(c.reportes),
+);
 unidadesRoutes.patch('/:id', requierePerfil('coordinacion'), manejar(c.actualizar));
 unidadesRoutes.patch(
   '/:id/estado',

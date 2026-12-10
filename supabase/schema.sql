@@ -105,6 +105,16 @@ create table if not exists servicios (
   fecha timestamptz not null default now()
 );
 
+-- Costos estimados por sistema en MXN (reglas 13.1), más uno 'general'. El equipo los ajusta aquí.
+create table if not exists costos_sistema (
+  sistema text primary key,
+  preventivo numeric not null,
+  correctivo numeric not null,
+  grua numeric not null,
+  dias_fuera_correctivo numeric not null,
+  costo_dia_unidad_parada numeric not null
+);
+
 alter table rutas enable row level security;
 alter table codigos_falla enable row level security;
 alter table unidades enable row level security;
@@ -114,3 +124,4 @@ alter table reportes enable row level security;
 alter table evaluaciones enable row level security;
 alter table agenda_taller enable row level security;
 alter table servicios enable row level security;
+alter table costos_sistema enable row level security;

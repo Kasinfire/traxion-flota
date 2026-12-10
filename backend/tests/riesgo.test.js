@@ -8,7 +8,10 @@ import { CATALOGOS, HOY, codigo, ruta, unidad } from './fixtures/unidades.js';
 import { evaluarFlota, evaluarTodas } from '../src/services/evaluaciones.service.js';
 import { candidatasReasignacion } from '../src/rules/reasignacion.js';
 import { datos } from '../src/data/index.js';
-import costos from '../src/config/costos.json' with { type: 'json' };
+import { COSTOS_SISTEMA } from '../src/data/semilla.js';
+import { porSistema } from '../src/rules/costos.js';
+
+const costos = porSistema(COSTOS_SISTEMA);
 
 const evaluar = (u, r = null) => evaluarUnidad(unidad(u), r, CATALOGOS, HOY);
 const vibracion = { sistema: 'frenos', sintoma: 'vibración al frenar' };

@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs';
 import {
   AGENDA,
   CODIGOS_FALLA,
+  COSTOS_SISTEMA,
   EMPLEADOS,
   REPORTES,
   RUTAS,
@@ -40,9 +41,17 @@ const unidades = UNIDADES.map((u) => ({ ...u, cubre_ruta_de: null }));
 const sql = [
   '-- Generado por backend/scripts/generar_seed.js desde backend/src/data/semilla.js. No lo edites a mano.',
   '-- Córrelo en el SQL Editor de Supabase después de schema.sql. Borra los datos anteriores.',
-  'truncate servicios, agenda_taller, evaluaciones, reportes, unidad_codigos, unidades, empleados, codigos_falla, rutas restart identity cascade;\n',
+  'truncate servicios, agenda_taller, evaluaciones, reportes, unidad_codigos, unidades, empleados, codigos_falla, rutas, costos_sistema restart identity cascade;\n',
   insertar('rutas', RUTAS, ['id', 'nombre', 'condicion']),
   insertar('codigos_falla', CODIGOS_FALLA, ['codigo', 'sistema', 'descripcion', 'gravedad']),
+  insertar('costos_sistema', COSTOS_SISTEMA, [
+    'sistema',
+    'preventivo',
+    'correctivo',
+    'grua',
+    'dias_fuera_correctivo',
+    'costo_dia_unidad_parada',
+  ]),
   insertar('unidades', unidades, [
     'id',
     'tipo_unidad',
