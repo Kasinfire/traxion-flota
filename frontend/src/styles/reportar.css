@@ -16,14 +16,17 @@
 
 /* Chat */
 .tarjeta.chat-tarjeta { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-.chat { display: flex; flex-direction: column; min-height: 520px; }
+.chat { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+/* En escritorio el chat ocupa el alto de la pantalla (menos barra, enlace y pie) y los mensajes se desplazan dentro. */
+@media (min-width: 961px) { .tarjeta.chat-tarjeta { height: calc(100dvh - 210px); min-height: 520px; } }
+@media (max-width: 960px) { .chat { min-height: 520px; } }
 .chat-encabezado { display: flex; align-items: center; gap: var(--espacio-3); padding: var(--espacio-4) var(--espacio-5); border-bottom: 1px solid var(--borde); background: var(--superficie); }
 .chat-nombre { margin: 0; font-size: var(--texto-md); font-weight: 600; }
 .chat-estado { margin: 2px 0 0; font-size: var(--texto-xs); color: var(--marca-oscura); }
 .chat-avatar { width: 36px; height: 36px; border-radius: var(--radio-pildora); background: var(--marca); color: var(--texto-invertido); display: grid; place-items: center; font-weight: 700; font-size: var(--texto-md); flex: none; }
 .chat-avatar.chico { width: 28px; height: 28px; font-size: var(--texto-xs); background: var(--marca-clara); color: var(--marca-oscura); }
 .chat-avatar.oculto { visibility: hidden; }
-.chat-mensajes { flex: 1; display: flex; flex-direction: column; gap: var(--espacio-2); padding: var(--espacio-5); min-height: 320px; max-height: 58vh; overflow-y: auto; background: var(--superficie-suave); }
+.chat-mensajes { flex: 1; display: flex; flex-direction: column; gap: var(--espacio-2); padding: var(--espacio-5); min-height: 0; overflow-y: auto; background: var(--superficie-suave); }
 .fila { display: flex; align-items: flex-end; gap: var(--espacio-2); animation: aparecer 0.2s ease-out; }
 .fila-usuario { justify-content: flex-end; }
 .fila-asistente + .fila-usuario, .fila-usuario + .fila-asistente { margin-top: var(--espacio-2); }
