@@ -162,7 +162,9 @@ export async function historialOperador(id) {
       r.texto_original ||
       r.datos_extraidos?.sintoma ||
       'Reporte sin texto',
-    sistema: NOMBRE_SISTEMA[r.datos_extraidos?.sistema] ?? 'Sin sistema',
+    // Lo que eligió el operador en el chat ("Enfriamiento y anticongelante"); si no hay, el sistema.
+    sistema:
+      r.datos_extraidos?.categoria ?? NOMBRE_SISTEMA[r.datos_extraidos?.sistema] ?? 'Sin sistema',
     nivel: r.nivel,
     estado: r.estado === 'pendiente' ? ESTADO_POR_PASO[paso] : 'atendido',
     fecha_estado: r.estado === 'pendiente' ? null : unidad.fecha_ultimo_servicio,

@@ -3,6 +3,7 @@
 // preguntas es el mismo que diseñamos para el chat del operador (ruta, peligro, sistema, síntoma,
 // tablero, datos extra y confirmación).
 import { DATOS_EXTRA, SISTEMAS } from '../rules/config.js';
+import { CATEGORIAS } from './categorias.js';
 
 const PELIGROS = [
   'No frena o el pedal se va al fondo',
@@ -10,17 +11,8 @@ const PELIGROS = [
   'El volante se jalonea o no gira',
 ];
 
-const MENU_SISTEMAS = [
-  'Frenos → frenos',
-  'Dirección → direccion',
-  'Motor → motor',
-  'Llantas → llantas',
-  'Eléctrico y luces → electrico',
-  'Enfriamiento y anticongelante → motor (pregunta la temperatura del motor)',
-  'Carrocería y vidrios → sin sistema',
-  'Otra falla → sin sistema',
-  'No sé → sin sistema',
-];
+const MENU_SISTEMAS = CATEGORIAS.map((c) => `"${c.texto}"`);
+const PISTAS = CATEGORIAS.map((c) => `- "${c.texto}": ${c.pistas}`).join('\n');
 
 const extrasPorSistema = Object.entries(DATOS_EXTRA)
   .map(([sistema, campos]) => `${sistema}: ${campos.join(', ')}`)
@@ -43,8 +35,11 @@ CÓMO PREGUNTAS
 ORDEN DE LA CONVERSACIÓN (sáltate lo que ya sepas)
 1. El chat ya le preguntó si está en ruta. Guarda en_ruta: true o false.
 2. Solo si está en ruta: pídele que se detenga en un lugar seguro y pregunta "¿Pasa alguna de estas cosas ahora mismo?" con opciones: ${PELIGROS.map((p) => `"${p}"`).join(', ')}, "No, nada de esto". Si elige una de las tres, senal_peligro: true y llama evaluar_unidad de inmediato. Si no está en ruta, no hagas esta pregunta.
-3. Pregunta "¿En qué sistema está la falla?" con estas opciones (texto → valor de "sistema"): ${MENU_SISTEMAS.join('; ')}. Guarda el texto elegido en "categoria". Si no tiene sistema, deja sistema en null y agrega "sistema" a no_sabe.
-4. Pregunta qué nota (síntoma), con opciones propias de ese sistema y "No sé".
+3. Pregunta "¿En qué sistema está la falla?" con estas opciones exactas: ${MENU_SISTEMAS.join(', ')}. Guarda en "categoria" el texto de la opción, idéntico al botón: coordinación ve exactamente ese texto. El sistema lo asigna el servidor a partir de la categoría.
+   Si el operador lo describe con sus palabras, tradúcelo tú a la opción que corresponde y no le hagas esta pregunta. Guíate por lo que la gente suele decir:
+${PISTAS}
+   Si dudas entre dos, pregúntale con esas dos opciones. Si eligió "Enfriamiento y anticongelante", pregunta la temperatura del motor.
+4. Pregunta qué nota (síntoma), con opciones propias de ese sistema y "No sé". Guarda en "sintoma" una frase corta y clara para el mecánico de coordinación (por ejemplo "rechina al frenar y el pedal está duro"), sin inventar nada que el operador no dijo.
 5. Si hay sistema: "¿El tablero marca una falla de ese sistema?" (Sí, No, No sé) → falla_en_tablero. Si dice que sí, pregunta el código exacto con la opción "No lo sé"; si lo escribe, guárdalo en "codigo" tal cual.
 6. Datos extra del sistema, uno por turno, siempre con "No sé" (${extrasPorSistema}). Guárdalos en datos_extra.
 7. Confirma lo que entendiste en una frase y usa tipo "confirmacion" con opciones "Sí", "Cambiar la parte", "Cambiar el síntoma".

@@ -3,6 +3,7 @@
 import { datos } from '../data/index.js';
 import { DATOS_EXTRA, SISTEMAS } from '../rules/config.js';
 import { buscarCodigo, limpiarDatosExtraidos } from '../rules/validacion.js';
+import { ajustarCategoria } from './categorias.js';
 import { evaluarReporte } from '../services/evaluaciones.service.js';
 import { obtenerDetalle } from '../services/unidades.service.js';
 import { ErrorApp } from '../utils/errores.js';
@@ -40,6 +41,10 @@ export const HERRAMIENTAS = [
         datos_reporte: {
           type: 'object',
           properties: {
+            categoria: {
+              type: 'string',
+              description: 'Texto exacto de la opción del menú de sistemas que eligió el operador',
+            },
             sistema: { type: 'string', enum: SISTEMAS, description: 'Omítelo si no se sabe' },
             sintoma: { type: 'string', description: 'Lo que notó el operador, en sus palabras' },
             codigo: { type: 'string', description: 'Código exacto si lo dijo, por ejemplo C1201' },
@@ -69,11 +74,12 @@ export const HERRAMIENTAS = [
   },
 ];
 
-// Solo los campos que entiende el motor (rules/riesgo.js). Lo demás (en_ruta, categoria) se queda
-// en datos_extraidos para la pantalla, pero no llega al motor.
+// Los campos que entiende el motor (rules/riesgo.js) más la categoría que eligió el operador, que
+// se guarda con el reporte para que coordinación vea lo mismo. en_ruta no se guarda.
 export function aReporte(datosReporte = {}, textoOriginal = '') {
   const d = datosReporte ?? {};
   const reporte = { texto_original: textoOriginal };
+  if (typeof d.categoria === 'string' && d.categoria.trim()) reporte.categoria = d.categoria.trim();
   if (typeof d.sistema === 'string' && d.sistema) reporte.sistema = d.sistema;
   if (typeof d.sintoma === 'string' && d.sintoma.trim()) reporte.sintoma = d.sintoma.trim();
   if (typeof d.codigo === 'string' && d.codigo.trim()) reporte.codigo = d.codigo.trim().toUpperCase();
@@ -132,7 +138,10 @@ const paraExplicar = (r) => ({
 export async function evaluarDatos(datosReporte, ctx) {
   if (ctx.resultado) return { ok: true, resultado: ctx.resultado };
   const { datos: limpios, descartados } = limpiarDatosExtraidos(
-    datosReporte ?? {},
+    ajustarCategoria({
+      ...(ctx.categoriaPrevia && { categoria: ctx.categoriaPrevia }),
+      ...datosReporte,
+    }),
     await datos.catalogos(),
   );
   if (descartados.length) return { ok: false, descartados };

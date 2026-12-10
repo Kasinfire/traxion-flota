@@ -14,6 +14,10 @@ const ESTADO = { pendiente: 'Pendiente', resuelto: 'Resuelto' };
 // Lo que MILLA entendió del reporte, en pares "dato: valor". `null` en datos_extra es "No sabe".
 function datosDe(d = {}) {
   const pares = [];
+  // Si la categoría no es el nombre del sistema (p. ej. Enfriamiento → Motor), se dice a qué sistema cuenta.
+  if (d.categoria && d.sistema && NOMBRE_SISTEMA[d.sistema] !== d.categoria) {
+    pares.push(['Cuenta como', NOMBRE_SISTEMA[d.sistema]]);
+  }
   if (d.sintoma) pares.push(['Síntoma', d.sintoma]);
   if (d.codigo) pares.push(['Código', d.codigo]);
   if (d.falla_en_tablero) pares.push(['Alerta en tablero', 'Sí']);
@@ -21,7 +25,9 @@ function datosDe(d = {}) {
   for (const [campo, valor] of Object.entries(d.datos_extra ?? {})) {
     pares.push([NOMBRE_DATO[campo] ?? campo, valor ?? 'No sabe']);
   }
-  for (const campo of d.no_sabe ?? []) pares.push([NOMBRE_DATO[campo] ?? campo, 'No sabe']);
+  // Con categoría (Carrocería, Otra falla) el "sistema: No sabe" no aporta nada.
+  const noSabe = (d.no_sabe ?? []).filter((c) => !(c === 'sistema' && d.categoria));
+  for (const campo of noSabe) pares.push([NOMBRE_DATO[campo] ?? campo, 'No sabe']);
   return pares;
 }
 
@@ -84,7 +90,7 @@ export default function HistorialReportes({ reportes = [] }) {
                   <span className={`reporte-punto reporte-${r.estado}`} aria-hidden="true" />
                   <span className="reporte-principal">
                     <span className="reporte-sistema">
-                      {NOMBRE_SISTEMA[d.sistema] ?? 'Sin sistema'}
+                      {d.categoria ?? NOMBRE_SISTEMA[d.sistema] ?? 'Sin sistema'}
                       <span className="texto-suave"> · R-{String(r.id).padStart(3, '0')}</span>
                     </span>
                     <span className="reporte-resumen">

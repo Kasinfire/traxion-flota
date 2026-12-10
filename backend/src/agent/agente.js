@@ -10,6 +10,7 @@
 import { GoogleGenAI } from '@google/genai';
 import { env } from '../config/env.js';
 import { limpiarDatosExtraidos } from '../rules/validacion.js';
+import { ajustarCategoria } from './categorias.js';
 import { datos } from '../data/index.js';
 import { ErrorApp } from '../utils/errores.js';
 import { HERRAMIENTAS, ejecutarHerramienta, evaluarDatos } from './herramientas.js';
@@ -172,7 +173,7 @@ export async function turnoAgente(
 ) {
   const inicio = Date.now();
   const catalogos = await datos.catalogos();
-  const previos = limpiarDatosExtraidos(datosExtraidos ?? {}, catalogos).datos;
+  const previos = limpiarDatosExtraidos(ajustarCategoria(datosExtraidos ?? {}), catalogos).datos;
   const ctx = {
     unidadId,
     mensajes,
@@ -183,6 +184,8 @@ export async function turnoAgente(
       .filter((m) => m.rol === 'usuario')
       .map((m) => m.texto)
       .join('. '),
+    // Gemini a veces no manda la categoría al llamar evaluar_unidad: se toma la del turno anterior.
+    categoriaPrevia: previos.categoria ?? null,
     resultado: null,
     datosEvaluados: null,
     ronda: 0,
@@ -212,7 +215,7 @@ export async function turnoAgente(
         }
         const extraidos =
           json.datos_extraidos && typeof json.datos_extraidos === 'object'
-            ? limpiarDatosExtraidos(json.datos_extraidos, catalogos).datos
+            ? limpiarDatosExtraidos(ajustarCategoria(json.datos_extraidos), catalogos).datos
             : previos;
         return {
           tipo: json.tipo === 'confirmacion' ? 'confirmacion' : 'pregunta',
@@ -231,7 +234,8 @@ export async function turnoAgente(
   } catch (err) {
     // Errores del motor o de datos (por ejemplo unidad inexistente) no son fallas de Gemini.
     if (err instanceof ErrorApp && err.status < 500 && err.status !== 429) throw err;
-    const motivo = `${err?.status ?? ''} ${sinLlave(err?.message ?? err)} (ronda ${ctx.ronda + 1}, ${Date.now() - inicio} ms)`.trim();
+    const motivo =
+      `${err?.status ?? ''} ${sinLlave(err?.message ?? err)} (ronda ${ctx.ronda + 1}, ${Date.now() - inicio} ms)`.trim();
     return planB(ctx, previos, motivo);
   }
 }
