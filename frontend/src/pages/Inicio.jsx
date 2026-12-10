@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout, Tarjeta, Campo, Boton } from '../components/base';
 import { api } from '../services/api';
+import { RUTA_INICIAL } from '../lib/rutas.js';
 
 function Autobus() {
   return (
@@ -166,9 +167,7 @@ export default function Inicio() {
           ? { numero: numero.trim(), unidad: dato.trim().toUpperCase() }
           : { numero: numero.trim(), contrasena: dato },
       );
-      if (sesion.perfil === 'operador') navigate('/mis-reportes', { replace: true });
-      else if (sesion.perfil === 'coordinacion') navigate('/flota', { replace: true });
-      else if (sesion.perfil === 'taller') navigate('/taller', { replace: true });
+      if (RUTA_INICIAL[sesion.perfil]) navigate(RUTA_INICIAL[sesion.perfil], { replace: true });
       else setError('Perfil no reconocido.');
     } catch (err) {
       setError(err.message);

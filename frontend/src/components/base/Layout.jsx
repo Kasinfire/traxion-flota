@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { rutaInicial } from '../../lib/rutas.js';
+import { leerSesion } from '../../services/api.js';
 
 // `navegacion` va al centro del encabezado y `className` al contenedor (coordinación usa ambos).
 export default function Layout({
@@ -12,7 +14,8 @@ export default function Layout({
   const encabezado = (
     <nav className="layout-nav" aria-label="Principal">
       <div className="layout-marca">
-        <Link to="/" className="layout-logo">
+        {/* Con sesión regresa a la primera pantalla del perfil sin cerrarla; sin sesión, a Inicio. */}
+        <Link to={rutaInicial(leerSesion())} className="layout-logo">
           <Logo />
           MILLA
         </Link>
