@@ -29,12 +29,13 @@ const esHoy = (iso) => new Date(iso).toDateString() === new Date().toDateString(
 const cuando = (iso) => `${esHoy(iso) ? 'Hoy' : diaCorto(iso)}, ${hora(iso)}`;
 // La barra de color de cada reporte usa el mismo color del semáforo (gravedad).
 const barra = (nivel) => ({ '--barra': estiloNivel(nivel).color });
+// Atendido o cerrado = ya no requiere nada. Todo lo demás sigue pendiente y se resalta.
+const atendido = (reporte) => ['atendido', 'cerrado'].includes(reporte.estado);
 
 export default function MisReportes() {
   const { sesion, salir } = useSesion();
   const unidadId = sesion?.unidad;
   const [historial, setHistorial] = useState(null);
-  const [ruta, setRuta] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -52,23 +53,14 @@ export default function MisReportes() {
         }),
       )
       .catch(setError);
-    // La ruta solo adorna el subtítulo: si no llega, la pantalla funciona igual.
-    api
-      .unidad(unidadId)
-      .then((u) => setRuta(u.ruta))
-      .catch(() => setRuta(null));
   }, [unidadId]);
 
   const encabezado = (
     <header className="mis-encabezado">
       <div>
-        <h1 className="mis-titulo">Mis reportes</h1>
-        {unidadId && (
-          <div className="texto-suave">
-            Reportes de la {unidadId}
-            {ruta ? `, ${ruta.nombre}` : ''}
-          </div>
-        )}
+        <h1 className="mis-titulo">
+          {unidadId ? `Reportes de la unidad ${unidadId}` : 'Mis reportes'}
+        </h1>
       </div>
       {unidadId && (
         <Boton a={`/reportar/${unidadId}`} className="boton-nuevo">
@@ -160,7 +152,7 @@ function ReporteActual({ actual, coordinadora, unidadId, numero }) {
         <span className="texto-suave">
           {cuando(actual.fecha)}, {actual.unidad_id}
         </span>
-        <span className="chip-estado">{ESTADO[actual.estado]}</span>
+        <EstadoChip reporte={actual} />
       </div>
       <p className="actual-texto">“{actual.texto}”</p>
       <p className="actual-meta">
@@ -184,22 +176,30 @@ function ReporteActual({ actual, coordinadora, unidadId, numero }) {
 }
 
 function Anteriores({ lista, numero, unidadId }) {
+  const sinAtender = lista.filter((r) => !atendido(r)).length;
   return (
-    <Tarjeta titulo="Reportes anteriores">
+    <Tarjeta
+      titulo="Reportes anteriores"
+      extra={lista.length > 0 && `${sinAtender} sin atender · ${lista.length - sinAtender} atendidos`}
+    >
       {lista.length === 0 ? (
         <p className="nota">Todavía no hay reportes anteriores de la {unidadId}.</p>
       ) : (
         <ul className="anteriores">
           {lista.map((r) => (
-            <li key={r.fecha} className="anterior" style={barra(r.nivel)}>
+            <li
+              key={r.fecha}
+              className={`anterior ${atendido(r) ? "" : "pendiente"}`.trim()}
+              style={barra(r.nivel)}
+            >
               <div className="anterior-linea">
                 <span className="anterior-cuando texto-suave">{cuando(r.fecha)}</span>
                 <span className="anterior-texto">“{r.texto}”</span>
                 <Semaforo nivel={r.nivel} />
+                <EstadoChip reporte={r} />
               </div>
               <div className="anterior-meta texto-suave">
-                {quien(r.operador, numero)} · {r.sistema} · {ESTADO[r.estado]}{' '}
-                {diaCorto(r.fecha_estado)}
+                {quien(r.operador, numero)} · {r.sistema}
               </div>
             </li>
           ))}
@@ -207,4 +207,19 @@ function Anteriores({ lista, numero, unidadId }) {
       )}
     </Tarjeta>
   );
+}
+
+// Estado de atención bien visible: verde con palomita si ya se atendió, morado fuerte si sigue
+// pendiente. Siempre lleva texto, nunca solo color.
+function EstadoChip({ reporte }) {
+  if (atendido(reporte)) {
+    return (
+      <span className="chip-estado chip-ok">
+        <span aria-hidden="true">✓ </span>
+        {ESTADO[reporte.estado]}
+        {reporte.fecha_estado && ` ${diaCorto(reporte.fecha_estado)}`}
+      </span>
+    );
+  }
+  return <span className="chip-estado chip-pendiente">Sin atender · {ESTADO[reporte.estado]}</span>;
 }
