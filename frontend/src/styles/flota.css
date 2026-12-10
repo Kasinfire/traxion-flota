@@ -376,3 +376,28 @@
   min-height: 308px;
 }
 .reporte-hoja > :nth-last-child(2) { margin-bottom: var(--espacio-6); }
+
+/* Paginación de tarjetas superiores */
+
+.bento-taller,
+.bento-faltan {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tarjeta-paginacion {
+  margin-top: auto;
+  padding-top: var(--espacio-3);
+}
+
+.tarjeta-paginacion .paginacion-flecha {
+  width: 34px;
+  height: 34px;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.tarjeta-paginacion .paginacion-numero {
+  min-width: 36px;
+}
