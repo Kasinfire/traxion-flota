@@ -82,3 +82,57 @@
 /* Indicaciones de coordinación y devoluciones: franja arriba de la orden, no una caja encimada */
 .orden-panel > .aviso-nota { margin: 0; border-radius: 0; padding: var(--espacio-3) var(--espacio-6); background: var(--marca-clara); color: var(--marca-oscura); }
 .orden-panel > .aviso-nota:first-child { border-radius: var(--radio-lg) var(--radio-lg) 0 0; }
+
+/* ==========================================
+   LAYOUT GENERAL DEL TALLER
+   ========================================== */
+
+/* Ocupar todo el ancho, igual que coordinación */
+.layout.taller > .layout-nav,
+.layout.taller > .layout-main,
+.layout.taller > .layout-pie {
+  width: 100%;
+  max-width: none;
+}
+
+/* Encabezado */
+.taller .layout-nav {
+  padding-top: var(--espacio-4);
+}
+
+.taller .layout-logo {
+  font-weight: 700;
+  min-width: 0;
+  width: auto;
+  flex: 0 0 auto;
+}
+
+/* Menú del técnico */
+.taller .menu-usuario {
+  min-width: 180px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Separación del contenido */
+.taller .layout-main {
+  gap: var(--espacio-4);
+}
+
+/* Adaptación a pantallas pequeñas */
+@media (max-width: 640px) {
+  .taller .layout-nav {
+    padding-inline: var(--espacio-4);
+    gap: var(--espacio-3);
+  }
+
+  .taller .layout-logo,
+  .taller .menu-usuario {
+    min-width: 0;
+  }
+
+  .taller .layout-main,
+  .taller .layout-pie {
+    padding-inline: var(--espacio-4);
+  }
+}
