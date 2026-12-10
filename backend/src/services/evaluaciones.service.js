@@ -1,6 +1,5 @@
 // Junta los datos de la unidad y el reporte, llama al motor y guarda la evaluación (RF-18).
 // Sin cálculos de riesgo aquí: todo sale de rules/.
-import costos from '../config/costos.json' with { type: 'json' };
 import { datos } from '../data/index.js';
 import { costoDeEsperar } from '../rules/costos.js';
 import {
@@ -14,7 +13,7 @@ import { ErrorApp } from '../utils/errores.js';
 import { servicioActual } from './taller.service.js';
 
 // Forma de cada unidad en GET /api/unidades (REQUERIMIENTOS 2.3).
-function resumen(unidad, evaluacion) {
+function resumen(unidad, evaluacion, costos) {
   return {
     id: unidad.id,
     tipo_unidad: unidad.tipo_unidad,
@@ -33,9 +32,7 @@ function resumen(unidad, evaluacion) {
 // atención, la alerta salió de las reglas de MILLA (servicio vencido, datos faltantes, códigos).
 function resumenReportes(unidad) {
   const pendientes = reportesPendientes(unidad);
-  const sistemas = [
-    ...new Set(pendientes.map((r) => r.datos_extraidos?.sistema).filter(Boolean)),
-  ];
+  const sistemas = [...new Set(pendientes.map((r) => r.datos_extraidos?.sistema).filter(Boolean))];
   return { reportes_pendientes: pendientes.length, sistemas_reportados: sistemas };
 }
 
@@ -49,7 +46,7 @@ export const evaluarTodas = (unidades, catalogos, hoy = new Date()) =>
 // Resumen de cada unidad ordenado por prioridad (reglas 10.1).
 export function evaluarFlota(unidades, catalogos, hoy = new Date()) {
   return evaluarTodas(unidades, catalogos, hoy)
-    .map(({ unidad, evaluacion }) => resumen(unidad, evaluacion))
+    .map(({ unidad, evaluacion }) => resumen(unidad, evaluacion, catalogos.costos))
     .sort((a, b) => compararPrioridad(a.evaluacion, b.evaluacion));
 }
 

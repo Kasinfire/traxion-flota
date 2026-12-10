@@ -328,7 +328,7 @@ T-09, T-10 y T-12 son las pruebas que más hay que enseñar en la demo. T-09 es 
 
 ### 13.1 Costo de esperar (RF-23)
 
-Usa `backend/src/config/costos.json` con valores **ficticios** en MXN, por sistema y uno `general`.
+Usa la tabla `costos_sistema` de la base (semilla en `backend/src/data/semilla.js`, `COSTOS_SISTEMA`) con valores **ficticios** en MXN, por sistema y uno `general`.
 
 ```
 costo_si_falla = correctivo + grua + (dias_fuera_correctivo × costo_dia_unidad_parada)

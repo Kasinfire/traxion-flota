@@ -313,6 +313,58 @@ export const UNIDAD_CODIGOS = [
 ];
 
 // Contraseña de demo de coordinación y taller: SESION_CONTRASENA_DEMO (por defecto demo1234).
+// Costos estimados por sistema en MXN (reglas 13.1). 'general' cuando no hay sistema.
+export const COSTOS_SISTEMA = [
+  {
+    sistema: 'frenos',
+    preventivo: 8000,
+    correctivo: 35000,
+    grua: 12000,
+    dias_fuera_correctivo: 4,
+    costo_dia_unidad_parada: 6000,
+  },
+  {
+    sistema: 'motor',
+    preventivo: 12000,
+    correctivo: 90000,
+    grua: 12000,
+    dias_fuera_correctivo: 10,
+    costo_dia_unidad_parada: 6000,
+  },
+  {
+    sistema: 'direccion',
+    preventivo: 6000,
+    correctivo: 30000,
+    grua: 12000,
+    dias_fuera_correctivo: 3,
+    costo_dia_unidad_parada: 6000,
+  },
+  {
+    sistema: 'llantas',
+    preventivo: 5000,
+    correctivo: 15000,
+    grua: 8000,
+    dias_fuera_correctivo: 1,
+    costo_dia_unidad_parada: 6000,
+  },
+  {
+    sistema: 'electrico',
+    preventivo: 3000,
+    correctivo: 12000,
+    grua: 8000,
+    dias_fuera_correctivo: 2,
+    costo_dia_unidad_parada: 6000,
+  },
+  {
+    sistema: 'general',
+    preventivo: 6000,
+    correctivo: 30000,
+    grua: 10000,
+    dias_fuera_correctivo: 3,
+    costo_dia_unidad_parada: 6000,
+  },
+];
+
 export const EMPLEADOS = [
   { numero_empleado: '40218', nombre: 'Rafael Gómez', rol: 'operador' },
   { numero_empleado: '10032', nombre: 'Laura Méndez', rol: 'coordinacion' },

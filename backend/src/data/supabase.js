@@ -2,6 +2,7 @@
 // Antes de usarla, corre supabase/schema.sql y supabase/seed.sql en el SQL Editor.
 import { supabase } from '../config/supabase.js';
 import { ErrorApp } from '../utils/errores.js';
+import { porSistema } from '../rules/costos.js';
 
 const CAMPOS_UNIDAD = '*, ruta:rutas(*), codigos:unidad_codigos(codigo, activo, fecha_detectado)';
 
@@ -68,6 +69,7 @@ export const supabaseDatos = {
   catalogos: async () => ({
     codigos_falla: await consulta(supabase.from('codigos_falla').select('*')),
     rutas: await consulta(supabase.from('rutas').select('*')),
+    costos: porSistema(await consulta(supabase.from('costos_sistema').select('*'))),
   }),
   buscarEmpleado: async (numero) => {
     const [e] = await consulta(

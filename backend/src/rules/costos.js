@@ -18,3 +18,13 @@ export function desgloseCosto(resultado, costos) {
 
 export const costoDeEsperar = (resultado, costos) =>
   desgloseCosto(resultado, costos)?.costo_de_esperar ?? null;
+
+// Filas de costos_sistema → { frenos: { preventivo, ... }, general: { ... } }, la forma que usa
+// desgloseCosto. Postgres puede regresar numeric como texto: se pasa a número.
+export const porSistema = (filas = []) =>
+  Object.fromEntries(
+    filas.map(({ sistema, ...c }) => [
+      sistema,
+      Object.fromEntries(Object.entries(c).map(([k, v]) => [k, Number(v)])),
+    ]),
+  );

@@ -278,7 +278,7 @@ function Formulario({ unidad: u, onEnviado }) {
   );
 }
 
-// Total contra lo que estimó MILLA (preventivo de 13.1). Costos ficticios de la demo.
+// Total contra lo que estimó MILLA (preventivo de 13.1, tabla costos_sistema).
 function Total({ total, costo }) {
   const estimado = costo?.preventivo ?? null;
   const diferencia = total !== null && estimado !== null ? total - estimado : null;

@@ -3,6 +3,7 @@
 import {
   AGENDA,
   CODIGOS_FALLA,
+  COSTOS_SISTEMA,
   EMPLEADOS,
   REPORTES,
   RUTAS,
@@ -10,6 +11,7 @@ import {
   UNIDAD_CODIGOS,
   UNIDADES,
 } from './semilla.js';
+import { porSistema } from '../rules/costos.js';
 
 const copia = (x) => structuredClone(x);
 const tablas = {
@@ -45,7 +47,11 @@ export const memoria = {
     const u = tablas.unidades.find((x) => x.id === id);
     return u ? armar(u) : null;
   },
-  catalogos: async () => ({ codigos_falla: copia(CODIGOS_FALLA), rutas: copia(RUTAS) }),
+  catalogos: async () => ({
+    codigos_falla: copia(CODIGOS_FALLA),
+    rutas: copia(RUTAS),
+    costos: porSistema(COSTOS_SISTEMA),
+  }),
   buscarEmpleado: async (numero) =>
     copia(EMPLEADOS.find((e) => e.numero_empleado === String(numero)) ?? null),
   buscarCoordinacion: async () => copia(EMPLEADOS.find((e) => e.rol === 'coordinacion') ?? null),

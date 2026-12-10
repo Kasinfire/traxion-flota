@@ -1,5 +1,4 @@
 // Flota, detalle, corrección de datos y estado de seguimiento. La evaluación sale del motor.
-import costos from '../config/costos.json' with { type: 'json' };
 import { datos } from '../data/index.js';
 import { desgloseCosto } from '../rules/costos.js';
 import { candidatasReasignacion } from '../rules/reasignacion.js';
@@ -91,7 +90,7 @@ async function historialReportes(unidad, catalogos) {
 export async function obtenerDetalle(id) {
   const unidad = await buscar(id);
   const evaluacion = await evaluacionActual(unidad);
-  const { codigos_falla, rutas } = await datos.catalogos();
+  const { codigos_falla, rutas, costos } = await datos.catalogos();
   const cita = await citaAbierta(id);
   const enOrden = ['programada', 'en_taller'].includes(unidad.estado_mantenimiento);
   return {
