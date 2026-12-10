@@ -6,7 +6,7 @@
 .mis-columna { display: flex; flex-direction: column; gap: var(--espacio-4); min-width: 0; }
 /* La última tarjeta de cada columna crece hasta el pie: la pantalla se ve llena, no a medias. */
 .mis-columna > .mis-crece { flex: 1; display: flex; flex-direction: column; }
-.mis-al-final { margin-top: auto; align-self: flex-start; }
+.mis-al-final { margin-top: auto; padding-top: var(--espacio-4); align-self: flex-start; }
 .mis-encabezado .mis-titulo { font-size: 30px; font-weight: 600; letter-spacing: -0.03em; }
 
 /* Tu unidad hoy */
@@ -43,7 +43,7 @@
 .anterior-linea { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto auto; gap: var(--espacio-3); align-items: baseline; }
 .anterior-texto { overflow-wrap: anywhere; }
 .anterior-meta { font-size: var(--texto-xs); }
-@media (max-width: 600px) { .anterior-linea { grid-template-columns: minmax(0, 1fr) auto; } .anterior-cuando { grid-column: 1 / -1; } }
+@media (max-width: 600px) { .anterior-linea { grid-template-columns: minmax(0, 1fr) auto; } .anterior-cuando { grid-column: 1 / -1; } .anterior-linea > .chip-estado { justify-self: start; } }
 /* Para que la unidad vuelva a ruta */
 .pendientes { list-style: none; margin: 0; padding: 0; }
 .pendientes li { display: flex; align-items: center; gap: var(--espacio-3); padding: 10px 0; border-top: 1px solid var(--fondo); font-size: var(--texto-md); }

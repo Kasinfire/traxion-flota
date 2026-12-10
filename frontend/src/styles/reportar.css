@@ -3,12 +3,23 @@
 .reportar-volver:hover { text-decoration: underline; }
 .reportar-titulo { margin: 0; font-size: var(--texto-lg); font-weight: 300; letter-spacing: -0.01em; }
 .reportar-columnas { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2.4fr) minmax(260px, 1fr); gap: var(--espacio-4); align-items: stretch; }
-@media (max-width: 960px) { .reportar-columnas { grid-template-columns: minmax(0, 1fr); } }
+/* Pantallas medianas: el chat a la izquierda y las dos tarjetas apiladas a la derecha. */
+@media (min-width: 961px) and (max-width: 1280px) {
+  .reportar-columnas { grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto 1fr; }
+  .reportar-columnas > .chat-tarjeta { grid-column: 1; grid-row: 1 / span 2; }
+  .reportar-columnas > .reportar-lateral { grid-column: 2; grid-row: 1; }
+  .reportar-columnas > .reportar-recibe { grid-column: 2; grid-row: 2; }
+}
+/* Celular y tablet vertical: una columna y el chat primero, para no tener que bajar a buscarlo. */
+@media (max-width: 960px) {
+  .reportar-columnas { grid-template-columns: minmax(0, 1fr); }
+  .reportar-columnas > .chat-tarjeta { order: -1; }
+}
 
 /* Columna izquierda: la unidad, cómo funciona y el aviso de seguridad. Mide lo mismo que el chat. */
 .reportar-lateral { display: flex; flex-direction: column; }
 .reportar-pasos-titulo { margin: var(--espacio-5) 0 var(--espacio-3); padding-top: var(--espacio-5); border-top: 1px solid var(--fondo); }
-.reportar-pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; display: flex; flex-direction: column; gap: var(--espacio-3); font-size: var(--texto-sm); color: var(--tinta-media); }
+.reportar-pasos { margin: 0 0 var(--espacio-5); padding: 0; list-style: none; counter-reset: paso; display: flex; flex-direction: column; gap: var(--espacio-3); font-size: var(--texto-sm); color: var(--tinta-media); }
 .reportar-pasos li { counter-increment: paso; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--espacio-2); align-items: start; line-height: 1.4; }
 .reportar-pasos li::before { content: counter(paso); width: 22px; height: 22px; border-radius: var(--radio-pildora); background: var(--marca-clara); color: var(--marca-oscura); font-size: var(--texto-xs); font-weight: 600; display: grid; place-items: center; }
 /* Columna derecha: la nota queda abajo. */

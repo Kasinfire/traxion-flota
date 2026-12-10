@@ -42,9 +42,13 @@
 
 .orden-cuerpo { flex: 1; display: flex; flex-direction: column; }
 .orden-dos { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 760px) {
+/* Debajo de 1180 px las dos columnas de la orden no caben junto a la lista: van una sobre otra. */
+@media (max-width: 1180px) {
   .orden-dos { grid-template-columns: minmax(0, 1fr); }
   .orden-col + .orden-col { border-left: 0; border-top: 1px solid var(--fondo); }
+  .campo-crece textarea { min-height: 120px; }
+}
+@media (max-width: 760px) {
   .orden-revisar { border-left: 0; padding-left: 0; min-width: 0; flex-basis: 100%; }
   .contador { text-align: left; }
 }
