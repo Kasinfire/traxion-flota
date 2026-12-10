@@ -40,6 +40,11 @@ export default function CapturarDato({ unidadId, onCerrar, onGuardado }) {
   }, [unidadId]);
 
   const faltantes = unidad?.evaluacion.faltantes ?? [];
+  const capturado = (f) => {
+    const v = valores[f];
+    if (noSe[f] || v === undefined || v === '' || v === false) return false;
+    return f !== 'codigos_activos' || v === 'sin_codigos' || !!v.codigo?.trim();
+  };
   const poner = (campo, valor) => setValores((v) => ({ ...v, [campo]: valor }));
   const alternar = (campo) => setNoSe((n) => ({ ...n, [campo]: !n[campo] }));
 
@@ -49,11 +54,13 @@ export default function CapturarDato({ unidadId, onCerrar, onGuardado }) {
     const extra = {};
     for (const f of faltantes) {
       const v = valores[f];
-      if (noSe[f] || v === undefined || v === '' || v === false) continue;
+      if (!capturado(f)) continue;
       if (f === 'km_desde_servicio') c.km_desde_servicio = Number(v);
       else if (f === 'condicion_ruta') c.ruta_id = v;
-      else if (f === 'codigos_activos') c.fecha_lectura_codigos = hoy();
-      else if (f === 'codigo_exacto') c.codigo = v;
+      else if (f === 'codigos_activos') {
+        c.fecha_lectura_codigos = hoy();
+        if (v.codigo) c.codigo = v.codigo.trim();
+      } else if (f === 'codigo_exacto') c.codigo = v;
       else extra[f] = UNIDAD[f] ? `${v} ${UNIDAD[f]}` : v;
     }
     if (Object.keys(extra).length) c.datos_extra = extra;
@@ -74,9 +81,7 @@ export default function CapturarDato({ unidadId, onCerrar, onGuardado }) {
     }
   }
 
-  const capturados = faltantes.filter(
-    (f) => !noSe[f] && valores[f] !== undefined && valores[f] !== '' && valores[f] !== false,
-  );
+  const capturados = faltantes.filter(capturado);
 
   return (
     <Modal
@@ -125,8 +130,7 @@ export default function CapturarDato({ unidadId, onCerrar, onGuardado }) {
       </form>
       {unidad && (
         <p className="aviso-nota">
-          “No lo sé” es una respuesta válida. MILLA nunca lo guarda como cero: sigue contando como
-          dato faltante y la unidad no baja de Revisar.
+          Si no lo sabes, no pasa nada: MILLA no lo toma como cero y el dato sigue pendiente.
         </p>
       )}
       {error && <p className="campo-error">{error}</p>}
@@ -187,20 +191,40 @@ function Entrada({ campo, unidad, valor, noSe, onValor, onNoSe }) {
       </div>
     );
   }
+  // Lectura con escáner: si se conectó hoy y qué encontró. "Salió un código" pide cuál.
   if (campo === 'codigos_activos') {
+    const modo = noSe ? 'no' : valor === 'sin_codigos' ? 'sin_codigos' : valor ? 'codigo' : '';
+    const elegir = (m) => {
+      if (m === 'no') return noSe || onNoSe();
+      if (noSe) onNoSe();
+      onValor(m === 'codigo' ? { codigo: valor?.codigo ?? '' } : m);
+    };
     return (
-      <div className="elecciones elecciones-2">
-        <label className={`eleccion ${valor && !noSe ? 'eleccion-activa' : ''}`}>
+      <>
+        <p className="dato-pregunta">¿Conectaron hoy el escáner a la unidad?</p>
+        <div className="elecciones">
+          {[
+            ['sin_codigos', 'Sí, sin códigos'],
+            ['codigo', 'Sí, salió un código'],
+            ['no', 'Todavía no'],
+          ].map(([m, texto]) => (
+            <label key={m} className={`eleccion ${modo === m ? 'eleccion-activa' : ''}`}>
+              <input type="radio" name={campo} checked={modo === m} onChange={() => elegir(m)} />
+              {texto}
+            </label>
+          ))}
+        </div>
+        {modo === 'codigo' && (
           <input
-            type="checkbox"
-            checked={!!valor && !noSe}
-            disabled={noSe}
-            onChange={(e) => onValor(e.target.checked)}
+            className="entrada"
+            placeholder="Código, ej. C1201"
+            aria-label="Código que salió en el escáner"
+            value={valor.codigo}
+            onChange={(e) => onValor({ codigo: e.target.value.toUpperCase() })}
+            autoFocus
           />
-          Leí los códigos hoy
-        </label>
-        {casillaNoSe}
-      </div>
+        )}
+      </>
     );
   }
   const tipo = campo === 'km_desde_servicio' ? 'number' : FECHAS.includes(campo) ? 'date' : 'text';

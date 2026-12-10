@@ -24,8 +24,8 @@
 }
 .inicio-autobus {
   display: block;
-  width: min(100%, 360px);
-  margin-top: var(--espacio-6);
+  width: min(100%, 560px);
+  margin-top: var(--espacio-8, 48px);
 }
 .inicio-login {
   width: 100%;

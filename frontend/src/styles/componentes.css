@@ -165,3 +165,9 @@
     font-size: 10px;
   }
 }
+/* Ayuda en un ícono (i): no ocupa espacio hasta que se pasa el mouse o se enfoca. */
+.info { position: relative; display: inline-flex; vertical-align: middle; margin-left: var(--espacio-2); outline: none; }
+.info-icono { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--tinta-suave); color: var(--tinta-suave); display: inline-flex; align-items: center; justify-content: center; font: italic 600 12px/1 Georgia, serif; cursor: default; }
+.info:hover .info-icono, .info:focus-visible .info-icono { border-color: var(--tinta); color: var(--tinta); }
+.info-burbuja { position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: 300px; padding: 10px 12px; border-radius: 12px; background: var(--tinta); color: var(--texto-invertido); font-size: var(--texto-xs); font-weight: 400; line-height: 1.45; text-align: left; box-shadow: 0 8px 24px color-mix(in srgb, var(--tinta) 25%, transparent); opacity: 0; visibility: hidden; transition: opacity 0.15s; z-index: 40; pointer-events: none; }
+.info:hover .info-burbuja, .info:focus .info-burbuja { opacity: 1; visibility: visible; }

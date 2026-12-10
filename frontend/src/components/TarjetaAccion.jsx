@@ -90,31 +90,33 @@ export default function TarjetaAccion({ unidad, onReasignar, onEstado, onLiberar
             <legend className="texto-suave">
               Reasignar {unidad.ruta?.nombre} ({condicion}): unidades que pueden cubrirla
             </legend>
-            {(todas ? r.candidatas : r.candidatas.slice(0, VISIBLES)).map((c) => (
-              <label
-                key={c.id}
-                className={`candidata ${c.id === elegida ? 'candidata-activa' : ''}`}
-              >
-                <input
-                  type="radio"
-                  name="candidata"
-                  checked={c.id === elegida}
-                  onChange={() => setElegida(c.id)}
-                />
-                <span style={{ flex: 1 }}>
-                  <b>{c.id}</b>
-                  <span className="texto-suave"> · hoy en {nombreRuta(c.ruta_actual)}</span>
-                </span>
-                <span className="texto-suave">
-                  Riesgo en {condicion}: {c.puntaje_proyectado} de 100
-                </span>
-              </label>
-            ))}
-            {r.candidatas.length > VISIBLES && (
-              <button type="button" className="boton-texto" onClick={() => setTodas(!todas)}>
-                {todas ? 'Ver menos' : `Ver ${r.candidatas.length - VISIBLES} más`}
-              </button>
-            )}
+            <div className="candidatas-lista">
+              {(todas ? r.candidatas : r.candidatas.slice(0, VISIBLES)).map((c) => (
+                <label
+                  key={c.id}
+                  className={`candidata ${c.id === elegida ? 'candidata-activa' : ''}`}
+                >
+                  <input
+                    type="radio"
+                    name="candidata"
+                    checked={c.id === elegida}
+                    onChange={() => setElegida(c.id)}
+                  />
+                  <span style={{ flex: 1 }}>
+                    <b>{c.id}</b>
+                    <span className="texto-suave"> · hoy en {nombreRuta(c.ruta_actual)}</span>
+                  </span>
+                  <span className="texto-suave">
+                    Riesgo en {condicion}: {c.puntaje_proyectado} de 100
+                  </span>
+                </label>
+              ))}
+              {r.candidatas.length > VISIBLES && (
+                <button type="button" className="boton-texto" onClick={() => setTodas(!todas)}>
+                  {todas ? 'Ver menos' : `Ver ${r.candidatas.length - VISIBLES} más`}
+                </button>
+              )}
+            </div>
             <div className="fila-acciones">
               <span className="texto-suave">
                 {candidata &&

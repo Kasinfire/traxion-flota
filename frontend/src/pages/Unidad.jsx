@@ -5,11 +5,9 @@ import TarjetaAccion from '../components/TarjetaAccion.jsx';
 import TarjetaDatos from '../components/TarjetaDatos.jsx';
 import CostoEsperar from '../components/unidad/CostoEsperar.jsx';
 import DesglosePuntaje from '../components/unidad/DesglosePuntaje.jsx';
-import EstadoSistemas from '../components/unidad/EstadoSistemas.jsx';
 import FaltaConfirmar from '../components/unidad/FaltaConfirmar.jsx';
 import HistorialReportes from '../components/unidad/HistorialReportes.jsx';
-import RiesgoGlobal from '../components/unidad/RiesgoGlobal.jsx';
-import TarjetaOrden from '../components/unidad/TarjetaOrden.jsx';
+import ResumenUnidad from '../components/unidad/ResumenUnidad.jsx';
 import Seguimiento from '../components/unidad/Seguimiento.jsx';
 import Aviso from '../components/Aviso.jsx';
 import LayoutCoordinacion from '../components/LayoutCoordinacion.jsx';
@@ -95,18 +93,6 @@ export default function Unidad() {
           {estado === 'en_taller' && unidad.servicio_actual && (
             <Boton onClick={() => setModal('liberar')}>Revisar y liberar</Boton>
           )}
-          {puedeProgramar && (
-            <Boton
-              onClick={() =>
-                setModal({
-                  tipo: 'programar',
-                  sistemas: (unidad.sistemas_evaluados ?? []).map((s) => s.sistema),
-                })
-              }
-            >
-              Programar taller
-            </Boton>
-          )}
           <Boton variante="secundario" a={`/reportes?unidad=${unidad.id}`}>
             Reporte
           </Boton>
@@ -114,17 +100,13 @@ export default function Unidad() {
       </header>
       <Seguimiento unidad={unidad} />
 
-      {/* Siempre las mismas tres tarjetas y del mismo tamaño, en cualquier unidad. */}
-      <div className="unidad-arriba">
-        <RiesgoGlobal unidad={unidad} />
-        <EstadoSistemas unidad={unidad} />
-        <TarjetaOrden
-          key={`orden-${unidad.id}-${estado}`}
-          unidad={unidad}
-          puedeProgramar={puedeProgramar}
-          onProgramar={(sistemas) => setModal({ tipo: 'programar', sistemas })}
-        />
-      </div>
+      {/* Riesgo, autobús y sistemas en una tarjeta; cada sistema es un renglón de la orden. */}
+      <ResumenUnidad
+        key={`resumen-${unidad.id}-${estado}`}
+        unidad={unidad}
+        puedeProgramar={puedeProgramar}
+        onProgramar={(sistemas) => setModal({ tipo: 'programar', sistemas })}
+      />
 
       {/* Acomodo fijo en filas emparejadas, igual en todas las unidades. Arriba, reportes junto a
           qué hacer, con tope de alto y scroll adentro; abajo, el porqué, lo que falta y el costo. */}
