@@ -12,7 +12,8 @@ export default function Seguimiento({ unidad }) {
     : null;
 
   const paso = { programada: 1, en_taller: s ? 3 : 2, liberada: 5 }[estado] ?? 0;
-  if (!paso) return null;
+  // Una orden de un día que ya pasó se vuelve a programar: no se muestra como programada.
+  if (!paso || unidad.orden_vencida) return null;
 
   const pasos = [
     {
