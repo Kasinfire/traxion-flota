@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "node --test",
+    "test": "node --import ./tests/memoria.js --test",
     "lint": "eslint .",
     "format": "prettier --write .",
     "respaldo": "node scripts/generar_respaldo.js",

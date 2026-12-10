@@ -11,7 +11,7 @@ import '../styles/misreportes.css';
 // Historial de la unidad del operador (wireframe 5). Es la pantalla a la que llega al entrar:
 // desde aquí empieza un reporte nuevo. Solo muestra reportes de la unidad con la que entró.
 // Cada reporte dice quién lo hizo, cuándo (fecha y hora) y su gravedad (semáforo y barra de color).
-// La página no sabe si api.misReportes es simulado o real.
+// Los datos salen del detalle real de la unidad (GET /api/unidades/:id).
 const PASOS = ['Enviado', null, 'En taller', 'Atendido']; // null = "{coordinadora} lo vio"
 const ESTADO = {
   enviado: 'Enviado',
