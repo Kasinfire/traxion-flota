@@ -204,7 +204,7 @@ function Formulario({ unidad: u, onEnviado }) {
               ))}
             </div>
           </fieldset>
-          <label className="campo">
+          <label className="campo campo-crece">
             Encontré algo más
             <textarea
               rows={3}

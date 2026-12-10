@@ -197,8 +197,30 @@ export async function historialOperador(id) {
                 ],
         }
       : null;
+  const cita = ['programada', 'en_taller'].includes(unidad.estado_mantenimiento)
+    ? await citaAbierta(id)
+    : null;
   return {
     coordinadora: coordinadora ?? 'Coordinación',
+    // Resumen de la unidad para la columna derecha de la pantalla (datos de la base).
+    unidad: {
+      id: unidad.id,
+      tipo_unidad: unidad.tipo_unidad,
+      marca: unidad.marca,
+      modelo: unidad.modelo,
+      ruta: unidad.ruta ? { nombre: unidad.ruta.nombre, condicion: unidad.ruta.condicion } : null,
+      estado_mantenimiento: unidad.estado_mantenimiento,
+      km_desde_servicio: unidad.km_desde_servicio,
+      intervalo_servicio_km: unidad.intervalo_servicio_km,
+      fecha_ultimo_servicio: unidad.fecha_ultimo_servicio,
+      cita: cita
+        ? {
+            fecha: cita.fecha_programada,
+            hora: cita.hora_inicio,
+            bahia: cita.bahia,
+          }
+        : null,
+    },
     actual,
     anteriores: (actual ? resto : reportes).map(forma),
   };

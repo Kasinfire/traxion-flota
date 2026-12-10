@@ -125,6 +125,7 @@
 .cita:hover { background: var(--tinta); color: var(--texto-invertido); }
 .cita:hover .cita-estado { color: var(--borde); }
 .cita:hover .cita-dentro-etiqueta { background: var(--marca); color: var(--texto-invertido); }
+.cita:hover .cita-respuesta-etiqueta { background: var(--violeta-fondo); color: var(--violeta-texto); }
 .cita:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
 .cita-arriba { display: flex; justify-content: space-between; align-items: baseline; gap: var(--espacio-2); }
 .cita-hora { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -132,6 +133,8 @@
 .cita-detalle { font-size: var(--texto-md); }
 .cita-detalle strong { font-weight: 600; }
 .cita-dentro-etiqueta { background: var(--marca-clara); color: var(--marca-oscura); font-weight: 600; border-radius: var(--radio-pildora); padding: 3px 10px; }
+/* El taller ya mandó su resultado: morado, como "Por validar", porque ahora le toca a coordinación. */
+.cita-respuesta-etiqueta { background: var(--violeta-texto); color: var(--texto-invertido); font-weight: 600; border-radius: var(--radio-pildora); padding: 3px 10px; }
 
 /* Faltan datos */
 .lista-faltan { list-style: none; margin: 0; padding: 0; }

@@ -9,6 +9,8 @@
 .layout-pie a { color: var(--tinta-suave); text-decoration: none; }
 /* En pantallas grandes crecen los márgenes, no las tablas. Solo las vistas de trabajo (Inicio usa su propio hero). */
 .layout > .layout-nav, .layout > .layout-main, .layout > .layout-pie { width: 100%; max-width: 1600px; margin-inline: auto; }
+/* Vistas de trabajo que usan todo el ancho, como coordinación y taller. */
+.layout.ancho-completo > .layout-nav, .layout.ancho-completo > .layout-main, .layout.ancho-completo > .layout-pie { max-width: none; }
 
 /* Botón */
 .boton {
@@ -167,7 +169,18 @@
 }
 /* Ayuda en un ícono (i): no ocupa espacio hasta que se pasa el mouse o se enfoca. */
 .info { position: relative; display: inline-flex; vertical-align: middle; margin-left: var(--espacio-2); outline: none; }
-.info-icono { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--tinta-suave); color: var(--tinta-suave); display: inline-flex; align-items: center; justify-content: center; font: italic 600 12px/1 Georgia, serif; cursor: default; }
-.info:hover .info-icono, .info:focus-visible .info-icono { border-color: var(--tinta); color: var(--tinta); }
-.info-burbuja { position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: 300px; padding: 10px 12px; border-radius: 12px; background: var(--tinta); color: var(--texto-invertido); font-size: var(--texto-xs); font-weight: 400; line-height: 1.45; text-align: left; box-shadow: 0 8px 24px color-mix(in srgb, var(--tinta) 25%, transparent); opacity: 0; visibility: hidden; transition: opacity 0.15s; z-index: 40; pointer-events: none; }
-.info:hover .info-burbuja, .info:focus .info-burbuja { opacity: 1; visibility: visible; }
+.info-icono { width: 18px; height: 18px; border-radius: 50%; background: var(--superficie-suave); border: 1px solid var(--borde); color: var(--tinta-suave); display: inline-flex; align-items: center; justify-content: center; font: 700 11px/1 var(--fuente); cursor: help; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.info:hover .info-icono, .info:focus-visible .info-icono { background: var(--marca-clara); border-color: var(--marca); color: var(--marca-oscura); }
+.info:focus-visible .info-icono { outline: 2px solid var(--marca); outline-offset: 2px; }
+/* Globo claro: tarjeta blanca con borde y una flechita hacia el ícono. */
+.info-burbuja { position: absolute; left: 50%; top: calc(100% + 10px); transform: translate(-50%, -4px); width: max-content; max-width: min(320px, 80vw); padding: 12px 14px; border-radius: var(--radio-md); background: var(--superficie); border: 1px solid var(--borde); color: var(--tinta-media); box-shadow: var(--sombra-flotante); font-size: var(--texto-sm); font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.5; text-align: left; white-space: normal; opacity: 0; visibility: hidden; transition: opacity 0.15s, transform 0.15s; z-index: 40; pointer-events: none; }
+.info-burbuja::before { content: ''; position: absolute; top: -6px; left: 50%; width: 10px; height: 10px; background: var(--superficie); border-left: 1px solid var(--borde); border-top: 1px solid var(--borde); transform: translateX(-50%) rotate(45deg); }
+.info-inicio .info-burbuja { left: -10px; transform: translateY(-4px); }
+.info-inicio .info-burbuja::before { left: 18px; }
+.info-fin .info-burbuja { left: auto; right: -10px; transform: translateY(-4px); }
+.info-fin .info-burbuja::before { left: auto; right: 14px; transform: rotate(45deg); }
+.info:hover .info-burbuja, .info:focus .info-burbuja { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.info-inicio:hover .info-burbuja, .info-inicio:focus .info-burbuja, .info-fin:hover .info-burbuja, .info-fin:focus .info-burbuja { transform: none; }
+.info-burbuja b { color: var(--tinta); font-weight: 600; }
+.info-linea { display: block; }
+.info-linea + .info-linea { margin-top: 6px; }

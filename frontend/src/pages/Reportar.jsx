@@ -115,6 +115,7 @@ export default function Reportar() {
 
   return (
     <Layout
+      className="ancho-completo"
       usuario={
         sesion ? (
           <MenuUsuario />
@@ -135,20 +136,24 @@ export default function Reportar() {
         <h1 className="solo-lector">Reportar una falla de la {unidadId}</h1>
       </header>
       <div className="reportar-columnas">
-        <div className="reportar-lateral">
-          <Tarjeta>
-            <div className="unidad-resumen">
-              <span className="unidad-resumen-id">{unidadId}</span>
-              {unidad && <span className="texto-suave">{TIPO_UNIDAD[unidad.tipo_unidad]}</span>}
-            </div>
-            {ruta && (
-              <p className="unidad-resumen-ruta">
-                {ruta.nombre}, {CONDICION_RUTA[ruta.condicion] ?? ruta.condicion}
-              </p>
-            )}
-            <p className="nota">Lo que escribas le llega a coordinación.</p>
-          </Tarjeta>
-          <Tarjeta className="reportar-aviso">
+        <Tarjeta className="reportar-lateral">
+          <div className="unidad-resumen">
+            <span className="unidad-resumen-id">{unidadId}</span>
+            {unidad && <span className="texto-suave">{TIPO_UNIDAD[unidad.tipo_unidad]}</span>}
+          </div>
+          {ruta && (
+            <p className="unidad-resumen-ruta">
+              {ruta.nombre}, {CONDICION_RUTA[ruta.condicion] ?? ruta.condicion}
+            </p>
+          )}
+          <p className="nota">Lo que escribas le llega a coordinación.</p>
+          <h2 className="tarjeta-titulo reportar-pasos-titulo">Cómo funciona</h2>
+          <ol className="reportar-pasos">
+            <li>Contesta las preguntas o escribe con tus palabras qué notas.</li>
+            <li>Revisa el resumen y confirma que esté bien.</li>
+            <li>MILLA evalúa la unidad y coordinación decide qué sigue.</li>
+          </ol>
+          <div className="reportar-aviso">
             <svg
               width="16"
               height="16"
@@ -163,8 +168,8 @@ export default function Reportar() {
               <path d="M12 11v5M12 8h.01" />
             </svg>
             <p>{AVISO}</p>
-          </Tarjeta>
-        </div>
+          </div>
+        </Tarjeta>
         <Tarjeta className="chat-tarjeta" aria-label="Conversación con el asistente">
           <Chat
             mensajes={mensajes}
@@ -189,7 +194,7 @@ export default function Reportar() {
             )}
           </Chat>
         </Tarjeta>
-        <Tarjeta titulo="Lo que recibe coordinación">
+        <Tarjeta titulo="Lo que recibe coordinación" className="reportar-recibe">
           <dl className="lista-pares">
             <div>
               <dt>Operador</dt>
@@ -206,7 +211,9 @@ export default function Reportar() {
               </div>
             ))}
           </dl>
-          <p className="nota">Si algo no es correcto, dile al asistente y lo corrige.</p>
+          <p className="nota reportar-al-final">
+            Si algo no es correcto, dile al asistente y lo corrige.
+          </p>
         </Tarjeta>
       </div>
     </Layout>

@@ -1,3 +1,4 @@
+import { Info } from '../base';
 import { horaFin } from '../../lib/flota.js';
 
 // Pasos del seguimiento (RF-30, reglas 13.3): programada → en taller → resultado → liberada.
@@ -16,10 +17,12 @@ export default function Seguimiento({ unidad }) {
   const pasos = [
     {
       titulo: c ? `Programada, Bahía ${c.bahia}` : 'Programada',
+      ayuda: 'Coordinación apartó una bahía y una hora en la agenda del taller.',
       detalle: cuando ?? 'Sin hora en la agenda',
     },
     {
       titulo: 'En taller',
+      ayuda: 'El técnico está haciendo la inspección o la reparación.',
       detalle:
         paso > 2
           ? 'Revisión terminada'
@@ -29,6 +32,8 @@ export default function Seguimiento({ unidad }) {
     },
     {
       titulo: 'Resultado del taller',
+      ayuda:
+        'El técnico terminó y mandó lo que encontró y lo que costó. Si no te convence, puedes regresarlo.',
       detalle: s
         ? `Lo envió ${tecnico}`
         : unidad.devolucion
@@ -37,6 +42,8 @@ export default function Seguimiento({ unidad }) {
     },
     {
       titulo: 'Liberar unidad',
+      ayuda:
+        'Tú confirmas que la unidad vuelve a ruta. MILLA la evalúa de nuevo con lo que hizo el taller.',
       detalle: paso === 5 ? 'Liberada y reevaluada' : 'Tú confirmas que vuelve a ruta',
     },
   ];
@@ -49,7 +56,7 @@ export default function Seguimiento({ unidad }) {
         return (
           <li
             key={p.titulo}
-            className={`paso paso-${clase}`}
+            className={`paso paso-${clase}${clase === 'actual' ? ` paso-actual-${n}` : ''}`}
             aria-current={clase === 'actual' ? 'step' : undefined}
           >
             <span className="paso-numero" aria-hidden="true">
@@ -71,7 +78,15 @@ export default function Seguimiento({ unidad }) {
               )}
             </span>
             <span>
-              <span className="paso-titulo">{p.titulo}</span>
+              <span className="paso-titulo">
+                {p.titulo}
+                <Info
+                  etiqueta={`Qué pasa en: ${p.titulo}`}
+                  alinear={i === 0 ? 'inicio' : i === pasos.length - 1 ? 'fin' : undefined}
+                >
+                  {p.ayuda}
+                </Info>
+              </span>
               <span className="texto-suave">{p.detalle}</span>
             </span>
           </li>

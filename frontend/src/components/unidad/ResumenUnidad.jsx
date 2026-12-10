@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Boton } from '../base';
+import { Boton, Info } from '../base';
 import Autobus from '../flota/Autobus.jsx';
 import { NIVELES } from '../../lib/niveles.js';
 import { etiquetaSistema, sinAlertas } from '../../lib/sistemas.js';
@@ -34,7 +34,21 @@ export default function ResumenUnidad({ unidad, puedeProgramar, onProgramar }) {
   return (
     <section className="tarjeta resumen-unidad" aria-label={`Resumen de ${unidad.id}`}>
       <div className="resumen-riesgo">
-        <h2 className="tarjeta-titulo">Riesgo global</h2>
+        <h2 className="tarjeta-titulo">
+          Riesgo global
+          <Info etiqueta="Cómo se calcula el riesgo" alinear="inicio">
+            <Info.Linea titulo="Puntaje">
+              suma de kilometraje, códigos de falla y síntomas reportados, multiplicada por la ruta:
+              ciudad ×1.0, carretera ×1.1, sierra o carga pesada ×1.3.
+            </Info.Linea>
+            <Info.Linea titulo="Niveles">
+              0–39 mantener, 40–69 revisar, 70–100 intervenir.
+            </Info.Linea>
+            <Info.Linea titulo="Reglas de seguridad">
+              una falla grave (por ejemplo, frenos) la manda a intervenir sin importar el puntaje.
+            </Info.Linea>
+          </Info>
+        </h2>
         <div className="riesgo-numero" style={{ color: n.texto }}>
           {e.puntaje}
           <span>/100</span>
@@ -57,7 +71,18 @@ export default function ResumenUnidad({ unidad, puedeProgramar, onProgramar }) {
 
       <div className="resumen-sistemas">
         <div className="resumen-sistemas-encabezado">
-          <h2 className="tarjeta-titulo">Sistemas con problema</h2>
+          <h2 className="tarjeta-titulo">
+            Sistemas con problema
+            <Info etiqueta="Qué significa cada etiqueta">
+              <Info.Linea titulo="Crítico">lo decidió una regla de seguridad.</Info.Linea>
+              <Info.Linea titulo="Intervenir · Revisar · Mantener">
+                el nivel de ese sistema por sí solo.
+              </Info.Linea>
+              <Info.Linea titulo="Casillas">
+                desmarca lo que no quieras mandar al taller; sigue pendiente.
+              </Info.Linea>
+            </Info>
+          </h2>
           <span className="texto-suave">
             {unidad.fecha_lectura_codigos
               ? `Códigos leídos ${fechaCorta(unidad.fecha_lectura_codigos)}`
