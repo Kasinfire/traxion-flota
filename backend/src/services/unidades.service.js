@@ -7,7 +7,7 @@ import { DATOS_EXTRA } from '../rules/config.js';
 import { buscarCodigo, validarUnidad } from '../rules/validacion.js';
 import { ErrorApp } from '../utils/errores.js';
 import { hoyFlota } from '../utils/fechas.js';
-import { cerrarCita, citaAbierta, sugerencia } from './agenda.service.js';
+import { cerrarCita, citaAbierta, ordenVencida, sugerencia } from './agenda.service.js';
 import { servicioActual } from './taller.service.js';
 import {
   evaluacionActual,
@@ -92,7 +92,10 @@ export async function obtenerDetalle(id) {
   const evaluacion = await evaluacionActual(unidad);
   const { codigos_falla, rutas, costos } = await datos.catalogos();
   const cita = await citaAbierta(id);
-  const enOrden = ['programada', 'en_taller'].includes(unidad.estado_mantenimiento);
+  // Una orden de un día que ya pasó (o sin cita) se puede volver a programar.
+  const reprogramar =
+    (await ordenVencida(unidad)) !== false && unidad.estado_mantenimiento === 'programada';
+  const enOrden = ['programada', 'en_taller'].includes(unidad.estado_mantenimiento) && !reprogramar;
   return {
     ...unidad,
     reportes: await historialReportes(unidad, { codigos_falla, rutas }),
@@ -100,6 +103,7 @@ export async function obtenerDetalle(id) {
     servicio_actual: await conTecnico(servicioActual(unidad)),
     devolucion: devolucionDe(unidad),
     cita: enOrden ? cita : null,
+    orden_vencida: reprogramar ? (cita ?? { fecha_programada: null }) : null,
     sugerencia_taller:
       !enOrden && evaluacion.nivel !== 'verde'
         ? await sugerencia(evaluacion.sistema_principal)

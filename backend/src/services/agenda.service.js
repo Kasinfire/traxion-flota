@@ -28,6 +28,17 @@ export async function citaAbierta(unidad_id) {
   return citas.filter((c) => c.estado === 'programada').at(-1) ?? null;
 }
 
+// ¿La orden abierta de la unidad ya venció? false: tiene orden vigente (o está en taller) y no se puede
+// programar otra. null: no tiene orden. Una cita: es de un día pasado y se cancela al reprogramar.
+// `programada` sin cita también cuenta como vencida (null), para que no se quede atorada.
+export async function ordenVencida(unidad) {
+  if (unidad.estado_mantenimiento === 'en_taller') return false;
+  if (unidad.estado_mantenimiento !== 'programada') return null;
+  const cita = await citaAbierta(unidad.id);
+  if (!cita) return null;
+  return cita.fecha_programada < hoyFlota() ? cita : false;
+}
+
 // Primer hueco del día en la bahía de la especialidad, después de `desde` (hora actual si es hoy).
 export function primerHueco({ citas, bahia, duracion, desde = taller.horario.inicio * 60 }) {
   const ocupadas = citas.filter((c) => c.bahia === bahia);
@@ -68,7 +79,9 @@ const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 // Programa la unidad. Valida bahía, horario y empalmes, y deja la unidad en `programada`.
 export async function programar(unidad, entrada = {}, numero_empleado = null) {
-  if (['programada', 'en_taller'].includes(unidad.estado_mantenimiento)) {
+  // Una orden programada para un día que ya pasó (o sin cita) no bloquea: se vuelve a programar.
+  const anterior = await ordenVencida(unidad);
+  if (anterior === false) {
     throw new ErrorApp(409, `${unidad.id} ya tiene una orden de taller abierta.`);
   }
   const fecha = entrada.fecha || hoyFlota();
@@ -103,6 +116,7 @@ export async function programar(unidad, entrada = {}, numero_empleado = null) {
     );
   }
 
+  if (anterior) await datos.actualizarAgenda(anterior.id, { estado: 'cancelada' });
   const indicaciones = typeof entrada.indicaciones === 'string' ? entrada.indicaciones.trim() : '';
   const nueva = await datos.guardarAgenda({
     unidad_id: unidad.id,
