@@ -63,3 +63,25 @@ export function horaFin(inicio, horas) {
   const total = h * 60 + m + Number(horas) * 60;
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
+
+// En qué pestaña de "Atender primero" va cada unidad. Solo lo activo: lo resuelto vive en el
+// historial de la unidad. null = no pide nada hoy.
+export function bandeja(item) {
+  if (item.servicio_actual) return 'validar';
+  if (['programada', 'en_taller'].includes(item.estado_mantenimiento)) return 'taller';
+  if (requiereAtencion(item)) return 'pendiente';
+  return null;
+}
+
+// Sistemas con problema: el que decidió la evaluación y los que reportó el operador.
+export function sistemasConProblema(item) {
+  const e = item.evaluacion;
+  const principal = e.nivel !== 'verde' && e.sistema_principal ? [e.sistema_principal] : [];
+  return [...new Set([...principal, ...(item.sistemas_reportados ?? [])])];
+}
+
+// "2 reportes" o "Alerta de MILLA" si la atención salió de las reglas y no de un operador.
+export const origenAtencion = (item) =>
+  item.reportes_pendientes
+    ? `${item.reportes_pendientes} ${item.reportes_pendientes === 1 ? 'reporte' : 'reportes'}`
+    : 'Alerta de MILLA';

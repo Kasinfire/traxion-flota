@@ -67,8 +67,7 @@ export default function TarjetaDatos({ unidad, onGuardar }) {
         </div>
         <div className="fila-acciones">
           <span className={estado.error ? 'campo-error' : 'texto-suave'} role="status">
-            {estado.error ??
-              (estado.listo ? 'Guardado y reevaluado.' : 'Vacío es sin dato, nunca 0.')}
+            {estado.error ?? (estado.listo ? 'Guardado y reevaluado.' : '')}
           </span>
           <Boton type="submit" variante="oscuro" disabled={estado.guardando}>
             {estado.guardando ? 'Guardando…' : 'Guardar y reevaluar'}

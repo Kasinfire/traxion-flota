@@ -1,45 +1,24 @@
 import { Tarjeta } from '../base';
 import Autobus from '../flota/Autobus.jsx';
 import { NIVELES } from '../../lib/niveles.js';
-import { NOMBRE_SISTEMA, SISTEMAS } from '../../lib/textos.js';
+import { etiquetaSistema, sinAlertas } from '../../lib/sistemas.js';
+import { NOMBRE_SISTEMA } from '../../lib/textos.js';
 
-// Qué sistemas tienen códigos o reporte. Solo muestra datos: el riesgo lo decide el motor.
-export default function EstadoSistemas({ unidad }) {
-  const activos = unidad.codigos.filter((c) => c.activo);
-  const catalogo = unidad.catalogos.codigos_falla;
-  const reporte = unidad.ultimo_reporte?.datos_extraidos ?? {};
-  const sinLectura = !unidad.fecha_lectura_codigos;
+// Solo los sistemas con problema, cada uno con el resultado de su reporte más grave
+// (`sistemas_evaluados` del backend). Los demás van en una línea. El riesgo lo decide el motor.
+export default function EstadoSistemas({ unidad, className = '' }) {
+  const sistemas = unidad.sistemas_evaluados ?? [];
   const ev = unidad.evaluacion;
   const nivel = NIVELES[ev.nivel];
   const marcado = ev.nivel === 'verde' ? null : ev.sistema_principal;
-
-  const estado = (sistema) => {
-    const codigos = activos.filter(
-      (c) => catalogo.find((x) => x.codigo === c.codigo)?.sistema === sistema,
-    );
-    const reportado = reporte.sistema === sistema;
-    if (codigos.length)
-      return { alerta: true, titulo: 'Falla', detalle: codigos.map((c) => c.codigo).join(', ') };
-    if (reportado && reporte.falla_en_tablero)
-      return { alerta: true, titulo: 'Falla', detalle: 'Reporte, sin código' };
-    if (reportado)
-      return { alerta: true, titulo: 'Síntoma', detalle: reporte.sintoma ?? 'Reportado' };
-    if (sinLectura)
-      return {
-        alerta: false,
-        sinDato: true,
-        titulo: 'Sin dato',
-        detalle: 'Sin lectura de códigos',
-      };
-    return { alerta: false, titulo: 'Sin alertas', detalle: 'Sin códigos' };
-  };
+  const resto = sinAlertas(sistemas.map((s) => s.sistema));
+  const sinLectura = !unidad.fecha_lectura_codigos;
 
   return (
     <Tarjeta
-      titulo="Estado por sistema"
-      extra={
-        sinLectura ? 'Sin lectura de códigos' : `Lectura de códigos ${unidad.fecha_lectura_codigos}`
-      }
+      titulo="Sistemas con problema"
+      extra={sinLectura ? 'Sin lectura de códigos' : `Códigos ${unidad.fecha_lectura_codigos}`}
+      className={`tarjeta-sistemas ${className}`.trim()}
     >
       <div className="sistemas-con-autobus">
         <Autobus
@@ -48,42 +27,39 @@ export default function EstadoSistemas({ unidad }) {
           color={nivel.color}
           van={unidad.tipo_unidad === 'van'}
         />
-        <div className="sistemas">
-          {SISTEMAS.map((s) => {
-            const e = estado(s);
-            const color = e.alerta
-              ? 'var(--texto-invertido)'
-              : e.sinDato
-                ? 'var(--sin-dato)'
-                : 'var(--verde)';
-            return (
-              <div
-                key={s}
-                className={`sistema ${e.alerta ? 'sistema-alerta' : ''}`}
-                style={
-                  e.alerta
-                    ? { background: ev.nivel === 'verde' ? 'var(--amarillo-texto)' : nivel.texto }
-                    : undefined
-                }
-              >
-                <div className="sistema-nombre">
-                  <span
-                    className="semaforo-punto"
-                    style={{ background: color }}
-                    aria-hidden="true"
-                  />
-                  {NOMBRE_SISTEMA[s]}
-                </div>
-                <div className="sistema-estado">{e.titulo}</div>
-                <div className="texto-suave">{e.detalle}</div>
-              </div>
-            );
-          })}
+        <div className="sistemas-columna">
+          {sistemas.length > 0 ? (
+            <ul className="sistemas-mini" aria-label="Sistemas con problema">
+              {sistemas.map((s, i) => {
+                const n = NIVELES[s.nivel];
+                const principal = i === 0 && s.nivel !== 'verde';
+                return (
+                  <li
+                    key={s.sistema}
+                    className={principal ? 'con-alerta' : undefined}
+                    style={
+                      principal ? { background: n.texto } : { background: n.fondo, color: n.texto }
+                    }
+                  >
+                    <span>{NOMBRE_SISTEMA[s.sistema] ?? s.sistema}</span>
+                    <span
+                      className="sistema-mini-estado"
+                      style={principal ? undefined : { color: n.texto, fontWeight: 600 }}
+                    >
+                      {etiquetaSistema(s)} · {s.puntaje}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="nota">Sin códigos ni reportes pendientes.</p>
+          )}
+          {resto.length > 0 && sistemas.length > 0 && (
+            <p className="sistemas-sin-alerta">Sin alertas: {resto.join(', ')}</p>
+          )}
         </div>
       </div>
-      <p className="nota">
-        Sin alertas no significa revisado. Solo que no hay códigos ni reportes.
-      </p>
     </Tarjeta>
   );
 }

@@ -29,8 +29,8 @@ export default function CostoEsperar({ costo }) {
         <span style={{ flex: costo.costo_de_esperar, background: 'var(--borde)' }} />
       </div>
       <p className="nota">
-        Esperar puede costar {pesos(costo.costo_de_esperar)} más. Incluye grúa y {costo.dias_fuera}{' '}
-        días parada. Cifras de demostración.
+        Esperar cuesta {pesos(costo.costo_de_esperar)} más: grúa y {costo.dias_fuera}{' '}
+        {costo.dias_fuera === 1 ? 'día' : 'días'} parada. Cifras de demostración.
       </p>
     </Tarjeta>
   );

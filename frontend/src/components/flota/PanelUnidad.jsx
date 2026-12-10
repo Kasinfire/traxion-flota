@@ -8,7 +8,7 @@ import {
   TIPO_UNIDAD,
   nombreRuta,
 } from '../../lib/textos.js';
-import { listaFaltantes } from '../../lib/flota.js';
+import { listaFaltantes, origenAtencion, sistemasConProblema } from '../../lib/flota.js';
 
 // La unidad señalada en "Atender primero": qué hacer, con qué urgencia y qué dato falta.
 // qué hacer (mantener, revisar o intervenir), con qué urgencia y qué datos faltan para decidir.
@@ -18,6 +18,8 @@ export default function PanelUnidad({ unidad }) {
   const nivel = NIVELES[e.nivel];
   const sistema = e.nivel === 'verde' ? null : e.sistema_principal;
   const [plazo, detalle] = e.urgencia.split(' · ');
+  const conProblema = sistemasConProblema(unidad);
+  const sinAlertas = SISTEMAS.filter((s) => !conProblema.includes(s));
 
   return (
     <section className="tarjeta bento-unidad" aria-labelledby="unidad-titulo" aria-live="polite">
@@ -48,21 +50,27 @@ export default function PanelUnidad({ unidad }) {
           <span className="semaforo-punto" style={{ background: nivel.color }} aria-hidden="true" />
           {nivel.accion}
         </span>
-        <ul className="sistemas-mini" aria-label="Estado por sistema">
-          {SISTEMAS.map((s) => {
-            const alerta = s === sistema;
+        <ul className="sistemas-mini" aria-label="Sistemas con problema">
+          {conProblema.map((s) => {
+            const principal = s === sistema;
             return (
               <li
                 key={s}
-                className={alerta ? 'con-alerta' : ''}
-                style={alerta ? { background: nivel.texto } : undefined}
+                className={principal ? 'con-alerta' : 'con-reporte'}
+                style={principal ? { background: nivel.texto } : undefined}
               >
                 <span>{NOMBRE_SISTEMA[s]}</span>
-                <span className="sistema-mini-estado">{alerta ? 'Alerta' : 'Sin alertas'}</span>
+                <span className="sistema-mini-estado">{principal ? 'Alerta' : 'Reportado'}</span>
               </li>
             );
           })}
         </ul>
+        <p className="sistemas-sin-alerta">
+          {conProblema.length
+            ? `Sin alertas: ${sinAlertas.map((s) => NOMBRE_SISTEMA[s]).join(', ')}`
+            : 'Sin alertas en ningún sistema'}
+          {e.nivel !== 'verde' && ` · ${origenAtencion(unidad)}`}
+        </p>
         <p className={e.faltantes.length ? 'unidad-falta' : 'unidad-falta sin-falta'}>
           {e.faltantes.length
             ? `Falta: ${listaFaltantes(e.faltantes).toLowerCase()}`

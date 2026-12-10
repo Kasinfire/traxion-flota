@@ -3,9 +3,8 @@ import { NIVELES, NIVEL_NOMBRE } from '../../lib/niveles.js';
 import { REGLA } from '../../lib/textos.js';
 
 // Resultado completo del motor para coordinación (RF-16): puntaje, factores, reglas y supuestos.
-export default function DesglosePuntaje({ evaluacion: e }) {
+export default function DesglosePuntaje({ evaluacion: e, sinPuntaje = false }) {
   const maximo = Math.max(...e.factores.map((f) => f.puntos), 1);
-  const sinTope = Math.round(e.puntaje_base * e.multiplicador);
   const accion = NIVELES[e.nivel].accion.toLowerCase();
 
   return (
@@ -13,11 +12,13 @@ export default function DesglosePuntaje({ evaluacion: e }) {
       titulo={`Por qué ${accion}`}
       extra={e.regla_seguridad ? `Regla de seguridad ${e.regla_seguridad}` : null}
     >
-      <div className="desglose">
-        <div className="desglose-puntaje">
-          <span className="numero-grande">{e.puntaje}</span>
-          <span className="texto-suave">de 100</span>
-        </div>
+      <div className={sinPuntaje ? 'desglose desglose-solo' : 'desglose'}>
+        {!sinPuntaje && (
+          <div className="desglose-puntaje">
+            <span className="numero-grande">{e.puntaje}</span>
+            <span className="texto-suave">de 100</span>
+          </div>
+        )}
         <ul className="factores">
           {e.factores.length === 0 && <li className="texto-suave">Ninguna señal suma puntos.</li>}
           {e.factores.map((f) => (
@@ -37,8 +38,7 @@ export default function DesglosePuntaje({ evaluacion: e }) {
       <div className="nota">
         {e.regla_seguridad && (
           <p>
-            Decide la regla {e.regla_seguridad}: {REGLA[e.regla_seguridad]}. Da rojo directo, sin
-            importar el puntaje.
+            {e.regla_seguridad}: {REGLA[e.regla_seguridad]}.
           </p>
         )}
         {e.reglas_piso_aplicadas.length > 0 && (
@@ -50,10 +50,6 @@ export default function DesglosePuntaje({ evaluacion: e }) {
             : {e.reglas_piso_aplicadas.map((r) => REGLA[r]).join('; ')}.
           </p>
         )}
-        <p>
-          Puntaje {e.puntaje_base} × {e.multiplicador} por la ruta
-          {sinTope > 100 ? ` = ${sinTope}, tope de 100.` : ` = ${e.puntaje}.`}
-        </p>
         {e.supuestos.length > 0 && <p>Supuestos: {e.supuestos.join('. ')}.</p>}
       </div>
     </Tarjeta>

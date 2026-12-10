@@ -27,7 +27,7 @@ export default function FaltaConfirmar({ evaluacion: e, reporte }) {
       {e.faltantes.length > 0 && (
         <p className="nota">
           {e.regla_seguridad
-            ? `Con la regla ${e.regla_seguridad} activa, estos datos no cambian la acción; el taller los confirma.`
+            ? 'No cambian la acción; los confirma el taller.'
             : pisoPorDatos
               ? 'La unidad no baja de amarillo mientras falten estos datos.'
               : 'Conseguir estos datos sube la confianza del resultado.'}
