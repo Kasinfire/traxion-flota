@@ -45,3 +45,5 @@
 .aviso-alerta { border-radius: var(--radio-md); padding: var(--espacio-3) var(--espacio-4); font-size: var(--texto-sm); margin: var(--espacio-3) 0 0; background: var(--marca-clara); color: var(--marca-oscura); }
 .aviso-alerta-en_parte { background: var(--amarillo-fondo); color: var(--amarillo-texto); }
 .aviso-alerta-no { background: var(--rojo-fondo); color: var(--rojo-texto); }
+.dato-pregunta { margin: 0 0 var(--espacio-2); font-weight: 500; }
+.dato .elecciones + .entrada { margin-top: var(--espacio-2); width: 100%; }

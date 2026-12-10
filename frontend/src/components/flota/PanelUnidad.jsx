@@ -57,7 +57,15 @@ export default function PanelUnidad({ unidad }) {
               <li
                 key={s}
                 className={principal ? 'con-alerta' : 'con-reporte'}
-                style={principal ? { background: nivel.texto } : undefined}
+                style={
+                  principal
+                    ? {
+                        background: nivel.fondo,
+                        color: nivel.texto,
+                        boxShadow: `inset 0 0 0 1.5px ${nivel.color}`,
+                      }
+                    : undefined
+                }
               >
                 <span>{NOMBRE_SISTEMA[s]}</span>
                 <span className="sistema-mini-estado">{principal ? 'Alerta' : 'Reportado'}</span>

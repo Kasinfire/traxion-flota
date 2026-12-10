@@ -90,7 +90,12 @@ export default function Reportes() {
                   />
                   <span className="cita-unidad">{u.id}</span>
                   <span className="texto-suave">{URGENCIA_CORTA[u.evaluacion.urgencia_nivel]}</span>
-                  <span>{NIVELES[u.evaluacion.nivel].accion}</span>
+                  <span
+                    className="nivel-texto"
+                    style={{ color: NIVELES[u.evaluacion.nivel].texto }}
+                  >
+                    {NIVELES[u.evaluacion.nivel].accion}
+                  </span>
                 </button>
               </li>
             ))}

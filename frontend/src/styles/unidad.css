@@ -97,10 +97,7 @@
 .reporte-datos li { background: var(--superficie); border-radius: var(--radio-pildora); padding: 5px 12px; font-size: var(--texto-xs); }
 .reporte-datos strong { font-weight: 600; }
 
-/* Detalle en bento (mismo lenguaje que Flota). Arriba: riesgo, sistemas y la orden si hay algo que
-   mandar al taller. Abajo: dos columnas que se reparten solas, sin huecos aunque falten tarjetas. */
 .unidad-titulo-fila { display: flex; align-items: center; gap: var(--espacio-3); flex-wrap: wrap; }
-.unidad-arriba { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); gap: var(--espacio-4); }
 .unidad-abajo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--espacio-4); align-items: stretch; }
 /* Alto fijo cuando hay lista (reportes u opciones de reasignación): cambiar de pestaña, abrir un
    reporte o «Ver más» no mueve el cuadro, se hace scroll adentro. Sin lista, la fila es de un renglón. */
@@ -117,10 +114,9 @@
 /* Datos de la unidad a todo lo ancho: los seis campos en una fila en pantallas anchas. */
 @media (min-width: 1200px) { .unidad-datos .tres-columnas { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (max-width: 1100px) {
-    .unidad-arriba, .unidad-abajo, .unidad-tres { grid-template-columns: minmax(0, 1fr); }
+    .unidad-abajo, .unidad-tres { grid-template-columns: minmax(0, 1fr); }
 }
 
-.tarjeta-riesgo { display: flex; flex-direction: column; }
 .riesgo-numero { margin-top: var(--espacio-4); font-size: 72px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .riesgo-numero span { font-size: 28px; letter-spacing: -0.01em; }
 .riesgo-urgencia { margin: var(--espacio-3) 0 0; font-weight: 600; }
@@ -129,21 +125,38 @@
 .pastilla-oscura { background: var(--tinta); color: var(--texto-invertido); border-radius: var(--radio-pildora); padding: 5px 12px; font-weight: 500; }
 .pastilla-chica { display: inline-block; border-radius: var(--radio-pildora); padding: 5px 10px; font-size: var(--texto-xs); font-weight: 600; }
 
-.tarjeta-sistemas .sistemas-con-autobus { grid-template-columns: minmax(160px, 240px) minmax(0, 1fr); margin-top: var(--espacio-3); }
-.tarjeta-sistemas .autobus-iso { max-height: 190px; width: 100%; }
-.sistemas-columna { display: flex; flex-direction: column; gap: 6px; }
 
-.tarjeta-orden { display: flex; flex-direction: column; }
-.orden-lista { list-style: none; margin: var(--espacio-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.orden-lista label { display: flex; align-items: center; gap: 10px; min-height: var(--toque); padding: 0 12px; border-radius: 12px; background: var(--superficie-suave); font-weight: 500; cursor: pointer; }
-.orden-lista input { width: 18px; height: 18px; margin: 0; accent-color: var(--marca); }
-.orden-acciones { margin-top: auto; padding-top: var(--espacio-3); display: flex; flex-direction: column; }
-.orden-acciones .boton { width: 100%; justify-content: center; }
-.orden-acciones .nota { margin-top: var(--espacio-2); }
 .desglose-solo { grid-template-columns: minmax(0, 1fr); }
 .boton-texto { align-self: flex-start; border: 0; background: none; padding: var(--espacio-2) 0; font: inherit; font-size: var(--texto-sm); font-weight: 500; color: var(--marca-oscura); cursor: pointer; min-height: var(--toque); }
 .boton-texto:hover { text-decoration: underline; }
 
-.orden-vacia { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: var(--espacio-1); margin-top: var(--espacio-3); padding: var(--espacio-4); border: 1px dashed var(--borde, #d9ddd6); border-radius: 16px; text-align: center; font-size: var(--texto-md); line-height: 1.45; }
-.orden-enviada { display: flex; align-items: center; gap: 10px; min-height: var(--toque); padding: 0 12px; border-radius: 12px; background: var(--superficie-suave); font-weight: 500; }
-.orden-enviada > span { color: var(--verde-texto); font-weight: 700; }
+
+/* Resumen: riesgo | autobús | sistemas (con la orden de taller integrada). */
+.resumen-unidad { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(220px, 1.1fr) minmax(320px, 1.4fr); gap: var(--espacio-6, 32px); align-items: stretch; }
+.resumen-riesgo { display: flex; flex-direction: column; align-items: flex-start; }
+.resumen-riesgo .riesgo-ruta { margin-top: auto; }
+.resumen-riesgo .riesgo-origen { margin-bottom: var(--espacio-4); }
+.resumen-autobus { width: 100%; max-height: 240px; align-self: center; }
+.resumen-sistemas { display: flex; flex-direction: column; gap: var(--espacio-2); padding-left: var(--espacio-6, 32px); border-left: 1px solid var(--borde); }
+.resumen-sistemas-encabezado { display: flex; justify-content: space-between; align-items: baseline; gap: var(--espacio-3); margin-bottom: var(--espacio-1); font-size: var(--texto-sm); }
+.resumen-sistemas-encabezado .tarjeta-titulo { margin: 0; }
+.resumen-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.resumen-fila { display: flex; align-items: center; gap: 10px; min-height: var(--toque); padding: 0 12px; border-radius: 12px; background: var(--superficie-suave); font-weight: 500; }
+label.resumen-fila { cursor: pointer; }
+.resumen-fila input { width: 18px; height: 18px; margin: 0; accent-color: var(--marca); }
+.resumen-nombre { flex: 1; }
+.resumen-enviado { color: var(--verde-texto); font-weight: 700; }
+.resumen-vacio { margin: 0; padding: var(--espacio-4); border: 1px dashed var(--borde); border-radius: 12px; font-size: var(--texto-md); line-height: 1.45; color: var(--tinta-media); }
+.resumen-acciones { margin-top: auto; padding-top: var(--espacio-3); display: flex; align-items: center; gap: var(--espacio-3); flex-wrap: wrap; }
+@media (max-width: 1100px) {
+  .resumen-unidad { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .resumen-sistemas { grid-column: 1 / -1; padding-left: 0; border-left: 0; border-top: 1px solid var(--borde); padding-top: var(--espacio-4); }
+}
+@media (max-width: 640px) { .resumen-unidad { grid-template-columns: minmax(0, 1fr); } .resumen-autobus { max-height: 180px; } }
+/* "Qué hacer" con alto fijo: solo la lista de unidades hace scroll; el título y «Confirmar cambio» siempre se ven. */
+.tarjeta-accion > .tarjeta-cuerpo { overflow: hidden; }
+.tarjeta-accion .candidatas { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--espacio-2); }
+.candidatas-lista { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; display: flex; flex-direction: column; gap: 6px; }
+.candidatas-lista .boton-texto { align-self: flex-start; }
+.tarjeta-accion .candidatas > .fila-acciones { flex: none; }
+.candidatas-lista > * { flex: none; }

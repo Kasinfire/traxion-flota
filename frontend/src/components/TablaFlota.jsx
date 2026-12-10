@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Info } from './base';
 import { CONFIANZA, NIVELES, URGENCIA_CORTA } from '../lib/niveles.js';
 import { CONDICION_RUTA } from '../lib/textos.js';
 import { bandeja, motivo, origenAtencion } from '../lib/flota.js';
@@ -106,6 +107,11 @@ export default function TablaFlota({ flota, seleccionada, onSeleccionar }) {
       <header className="tarjeta-encabezado">
         <h2 id="titulo-atender" className="tarjeta-titulo">
           Atender primero
+          <Info etiqueta="Qué significa esta lista">
+            Inmediata: no vuelve a ruta hasta inspección. Alerta de MILLA: sin reporte del operador,
+            la marcaron las reglas (servicio vencido, datos faltantes o códigos). Lo resuelto queda
+            en el historial de cada unidad.
+          </Info>
         </h2>
 
         <div className="pestanas" role="group" aria-label="Estado de lo que pide atención">
@@ -354,12 +360,6 @@ export default function TablaFlota({ flota, seleccionada, onSeleccionar }) {
             </button>
           </div>
         </div>
-
-        <p className="nota leyenda">
-          Inmediata: no vuelve a ruta hasta inspección. Alerta de MILLA: sin reporte del operador,
-          la marcaron las reglas (servicio vencido, datos faltantes o códigos). Lo resuelto queda en
-          el historial de cada unidad.
-        </p>
       </footer>
     </section>
   );
