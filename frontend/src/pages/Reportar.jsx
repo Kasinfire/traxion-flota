@@ -116,14 +116,11 @@ export default function Reportar() {
       <header>
         {sesion?.perfil === 'operador' && (
           <Link to="/mis-reportes" className="reportar-volver">
-            ← Mis reportes
+            ← Reportes de la unidad
           </Link>
         )}
-        <h1 className="reportar-titulo">Reportar</h1>
-        <div className="texto-suave">
-          {unidadId}
-          {ruta ? `, ${ruta.nombre}` : ''}
-        </div>
+        {/* Título solo para lectores de pantalla: la tarjeta de la unidad ya lo muestra. */}
+        <h1 className="solo-lector">Reportar una falla de la {unidadId}</h1>
       </header>
       <div className="reportar-columnas">
         <div className="reportar-lateral">
