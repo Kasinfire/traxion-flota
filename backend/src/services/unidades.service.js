@@ -112,6 +112,99 @@ export async function obtenerDetalle(id) {
   };
 }
 
+// Pantalla "Mis reportes" del operador (wireframe 5). Todo sale de la base: reportes, nivel del
+// motor, estado de la unidad y quién está en coordinación. El reporte actual es el pendiente más
+// nuevo. `paso`: 0 enviado, 1 coordinación lo vio, 2 en taller, 3 atendido.
+const NOMBRE_SISTEMA = {
+  frenos: 'Frenos',
+  motor: 'Motor',
+  direccion: 'Dirección',
+  llantas: 'Llantas',
+  electrico: 'Eléctrico',
+};
+const PASO_POR_ESTADO = { pendiente: 1, programada: 2, en_taller: 2 };
+const ESTADO_POR_PASO = ['enviado', 'en_revision', 'en_taller'];
+const AVISO_OPERADOR = {
+  inmediata: 'Por seguridad no salgas a ruta con ella.',
+  alta: 'No salgas a ruta de sierra ni de carga pesada con ella.',
+  media: 'Coordinación decide si la unidad sale.',
+  baja: 'Por ahora puede seguir operando.',
+};
+
+function mensajeOperador(unidad, paso, coordinadora, evaluacion) {
+  const quien = coordinadora ?? 'Coordinación';
+  if (paso === 0) return `Tu reporte ya llegó a coordinación. ${quien} lo va a revisar.`;
+  const aviso = AVISO_OPERADOR[evaluacion.urgencia_nivel] ?? AVISO_OPERADOR.media;
+  if (unidad.estado_mantenimiento === 'en_taller')
+    return `La ${unidad.id} está en el taller. ${aviso}`;
+  if (unidad.estado_mantenimiento === 'programada') {
+    return `${quien} programó la ${unidad.id} en el taller. ${aviso}`;
+  }
+  return `${quien} revisó tu reporte. ${aviso}`;
+}
+
+export async function historialOperador(id) {
+  const unidad = await buscar(id);
+  const catalogos = await datos.catalogos();
+  const reportes = await historialReportes(unidad, catalogos);
+  const coordinacion = await datos.buscarCoordinacion();
+  const coordinadora = coordinacion?.nombre?.split(' ')[0] ?? null;
+  const evaluacion = await evaluacionActual(unidad);
+
+  const paso = PASO_POR_ESTADO[unidad.estado_mantenimiento] ?? 0;
+  const forma = (r) => ({
+    id: r.id,
+    unidad_id: r.unidad_id,
+    fecha: r.fecha,
+    operador: { nombre: r.operador_nombre ?? 'Operador', numero: r.numero_empleado },
+    // En el chat, texto_original son las respuestas del operador una tras otra: el síntoma se lee mejor.
+    texto:
+      (r.canal === 'chat' ? r.datos_extraidos?.sintoma : null) ||
+      r.texto_original ||
+      r.datos_extraidos?.sintoma ||
+      'Reporte sin texto',
+    sistema: NOMBRE_SISTEMA[r.datos_extraidos?.sistema] ?? 'Sin sistema',
+    nivel: r.nivel,
+    estado: r.estado === 'pendiente' ? ESTADO_POR_PASO[paso] : 'atendido',
+    fecha_estado: r.estado === 'pendiente' ? null : unidad.fecha_ultimo_servicio,
+  });
+
+  const [primero, ...resto] = reportes;
+  const actual =
+    primero?.estado === 'pendiente'
+      ? {
+          ...forma(primero),
+          paso,
+          mensaje: mensajeOperador(unidad, paso, coordinadora, evaluacion),
+          pendientes:
+            evaluacion.nivel === 'verde'
+              ? []
+              : [
+                  {
+                    texto: 'Programar la revisión en el taller',
+                    responsable: coordinadora ?? 'Coordinación',
+                    hecho: paso >= 2,
+                  },
+                  {
+                    texto: `Revisión de ${(NOMBRE_SISTEMA[evaluacion.sistema_principal] ?? 'la unidad').toLowerCase()}`,
+                    responsable: 'Taller',
+                    hecho: Boolean(servicioActual(unidad)),
+                  },
+                  {
+                    texto: 'Liberar la unidad',
+                    responsable: coordinadora ?? 'Coordinación',
+                    hecho: false,
+                  },
+                ],
+        }
+      : null;
+  return {
+    coordinadora: coordinadora ?? 'Coordinación',
+    actual,
+    anteriores: (actual ? resto : reportes).map(forma),
+  };
+}
+
 // Tarjeta editable (RF-28). Vacío es null, nunca 0. Valida con las reglas V-01 a V-05 y reevalúa.
 const CAMPOS_NUMERO = [
   'km_desde_servicio',

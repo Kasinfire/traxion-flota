@@ -18,6 +18,15 @@ export const obtener = async (req, res) => {
   res.json(await unidades.obtenerDetalle(id));
 };
 
+// Historial para la pantalla "Mis reportes" del operador. Solo de la unidad que maneja hoy.
+export const reportes = async (req, res) => {
+  const id = idDe(req);
+  if (req.sesion.perfil === 'operador' && req.sesion.unidad !== id) {
+    throw new ErrorApp(403, 'Solo puedes ver la unidad que manejas hoy.');
+  }
+  res.json(await unidades.historialOperador(id));
+};
+
 export const actualizar = async (req, res) =>
   res.json(await unidades.actualizarDatos(idDe(req), req.body ?? {}));
 

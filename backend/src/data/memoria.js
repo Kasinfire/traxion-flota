@@ -48,6 +48,7 @@ export const memoria = {
   catalogos: async () => ({ codigos_falla: copia(CODIGOS_FALLA), rutas: copia(RUTAS) }),
   buscarEmpleado: async (numero) =>
     copia(EMPLEADOS.find((e) => e.numero_empleado === String(numero)) ?? null),
+  buscarCoordinacion: async () => copia(EMPLEADOS.find((e) => e.rol === 'coordinacion') ?? null),
   actualizarUnidad: async (id, cambios) => {
     const u = tablas.unidades.find((x) => x.id === id);
     if (!u) return null;

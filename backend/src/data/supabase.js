@@ -78,6 +78,18 @@ export const supabaseDatos = {
     );
     return e ?? null;
   },
+  // Quien atiende los reportes en coordinación (la pantalla del operador dice su nombre).
+  buscarCoordinacion: async () => {
+    const [e] = await consulta(
+      supabase
+        .from('empleados')
+        .select('numero_empleado, nombre, rol')
+        .eq('rol', 'coordinacion')
+        .order('numero_empleado')
+        .limit(1),
+    );
+    return e ?? null;
+  },
   actualizarUnidad: async (id, cambios) => {
     await consulta(supabase.from('unidades').update(cambios).eq('id', id));
     return supabaseDatos.obtenerUnidad(id);

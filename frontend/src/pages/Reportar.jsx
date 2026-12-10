@@ -10,8 +10,8 @@ import { api } from '../services/api.js';
 import '../styles/unidad.css';
 import '../styles/reportar.css';
 
-// Chat del operador (RF-05 a RF-09). La página no sabe si api.agente responde de verdad o es
-// simulado. El backend no guarda nada entre turnos: se manda siempre el historial completo.
+// Chat del operador (RF-05 a RF-09). Cada turno va a POST /api/agente.
+// El backend no guarda nada entre turnos: se manda siempre el historial completo.
 const AVISO = 'Haz el reporte con la unidad detenida en un lugar seguro o al terminar tu turno.';
 // Siempre arranca preguntando si el operador está en ruta.
 const SALUDO = {
