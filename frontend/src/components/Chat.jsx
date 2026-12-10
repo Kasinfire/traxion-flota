@@ -5,13 +5,15 @@ import RespuestasRapidas from './RespuestasRapidas.jsx';
 // Conversación con el agente (RF-05 a RF-09). No sabe de dónde vienen las respuestas: solo pinta
 // `mensajes` y avisa con onEnviar(texto) cuando el operador escribe o toca un botón.
 // Cada mensaje: { rol: 'asistente' | 'usuario', texto, opciones? }.
+// Al terminar (`terminado`), `children` (la tarjeta de resultado) se pinta al final de la
+// conversación y desaparece el campo de texto.
 export default function Chat({
   mensajes,
   cargando,
   error,
   terminado = false,
   onEnviar,
-  onReiniciar,
+  children,
 }) {
   const [texto, setTexto] = useState('');
   const final = useRef(null);
@@ -19,7 +21,7 @@ export default function Chat({
   // Baja al último mensaje cada vez que llega algo nuevo.
   useEffect(() => {
     final.current?.scrollIntoView({ block: 'end' });
-  }, [mensajes, cargando]);
+  }, [mensajes, cargando, terminado]);
 
   const ultimo = mensajes[mensajes.length - 1];
   const opciones = ultimo?.rol === 'asistente' ? ultimo.opciones : [];
@@ -40,6 +42,7 @@ export default function Chat({
           </p>
         ))}
         {cargando && <p className="burbuja burbuja-asistente burbuja-espera">Analizando...</p>}
+        {children}
         <div ref={final} />
       </div>
 
@@ -49,13 +52,7 @@ export default function Chat({
         </p>
       )}
 
-      {terminado ? (
-        <div className="chat-pie">
-          <Boton variante="secundario" onClick={onReiniciar}>
-            Hacer otro reporte
-          </Boton>
-        </div>
-      ) : (
+      {!terminado && (
         <div className="chat-pie">
           {!cargando && <RespuestasRapidas opciones={opciones} onElegir={enviar} />}
           <form

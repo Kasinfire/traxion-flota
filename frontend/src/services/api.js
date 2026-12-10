@@ -345,6 +345,53 @@ function simularAgente({ mensajes }) {
   };
 }
 
+// simulado: historial de reportes del operador. `paso` es el avance del reporte actual:
+// 0 enviado, 1 coordinación lo vio, 2 en taller, 3 atendido.
+function historialSimulado(unidadId) {
+  const coordinadora = 'Laura';
+  if (unidadId !== 'U-07') return { coordinadora, actual: null, anteriores: [] };
+  const hoy = new Date();
+  hoy.setHours(7, 20, 0, 0);
+  return {
+    coordinadora,
+    actual: {
+      fecha: hoy.toISOString(),
+      texto: 'Tiene falla en frenos y vibra al frenar en la bajada',
+      estado: 'en_revision',
+      paso: 1,
+      mensaje: `${coordinadora} revisó tu reporte: ${unidadId} va a taller. Por seguridad no salgas a ruta con ella.`,
+      pendientes: [
+        { texto: 'Revisión de frenos', responsable: 'Taller', hecho: false },
+        { texto: 'Reparación si hace falta', responsable: 'Taller', hecho: false },
+        { texto: 'Liberar la unidad', responsable: `${coordinadora} M.`, hecho: false },
+      ],
+    },
+    anteriores: [
+      {
+        fecha: '2026-12-03T12:00:00',
+        texto: 'Suena algo atrás cuando paso topes',
+        sistema: 'Suspensión',
+        estado: 'atendido',
+        fecha_estado: '2026-12-04T12:00:00',
+      },
+      {
+        fecha: '2026-11-21T12:00:00',
+        texto: 'Se prendió el foco de la batería',
+        sistema: 'Eléctrico',
+        estado: 'atendido',
+        fecha_estado: '2026-11-22T12:00:00',
+      },
+      {
+        fecha: '2026-11-10T12:00:00',
+        texto: 'La llanta de adelante se ve baja',
+        sistema: 'Llantas',
+        estado: 'cerrado',
+        fecha_estado: '2026-11-10T12:00:00',
+      },
+    ],
+  };
+}
+
 // Un endpoint de REQUERIMIENTOS 2.3 = una función de una línea. Agrega aquí los que falten.
 export const api = {
   salud: () => pedir('GET', '/health'),
@@ -388,6 +435,12 @@ export const api = {
   // Captura con botones o datos estructurados. Regresa el objeto del motor (reglas 11).
   evaluar: ({ unidad_id, reporte, canal = 'botones' }) =>
     pedir('POST', '/api/evaluaciones', { unidad_id, reporte, canal }),
+  // simulado: historial del operador (pantalla Mis reportes). Todavía no hay endpoint; cuando
+  // exista se cambia por pedir('GET', ...). Regresa { coordinadora, actual, anteriores }.
+  misReportes: async ({ unidad_id }) => {
+    await new Promise((r) => setTimeout(r, 400));
+    return historialSimulado(unidad_id);
+  },
   // simulado (misión 4D lo cambia por pedir('POST', '/api/agente', cuerpo)).
   // Recibe { unidad_id, mensajes, datos_extraidos }.
   agente: async (cuerpo) => {

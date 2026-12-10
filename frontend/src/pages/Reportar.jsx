@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Boton, Layout, Tarjeta } from '../components/base';
 import Chat from '../components/Chat.jsx';
 import MenuUsuario from '../components/MenuUsuario.jsx';
+import Resultado from '../components/Resultado.jsx';
 import useSesion from '../hooks/useSesion.js';
 import { CONDICION_RUTA, NOMBRE_DATO, NOMBRE_SISTEMA, TIPO_UNIDAD } from '../lib/textos.js';
 import { api } from '../services/api.js';
@@ -49,7 +50,8 @@ export default function Reportar() {
   const [datos, setDatos] = useState({});
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
-  const [terminado, setTerminado] = useState(false);
+  // Cuando el agente termina: { resultado, explicacion, origen }. Antes de eso es null.
+  const [final, setFinal] = useState(null);
 
   // Los datos de la unidad solo adornan la pantalla: si no llegan, el chat funciona igual.
   useEffect(() => {
@@ -72,12 +74,21 @@ export default function Reportar() {
         mensajes: nuevos.map(({ rol, texto: t }) => ({ rol, texto: t })),
         datos_extraidos: datos,
       });
-      setMensajes([
-        ...nuevos,
-        { rol: 'asistente', texto: respuesta.mensaje, opciones: respuesta.opciones ?? [] },
-      ]);
       setDatos(respuesta.datos_extraidos ?? datos);
-      setTerminado(respuesta.tipo === 'resultado');
+      if (respuesta.tipo === 'resultado') {
+        // El resultado se muestra en su tarjeta, no como burbuja: la explicación va dentro de ella.
+        setMensajes(nuevos);
+        setFinal({
+          resultado: respuesta.resultado,
+          explicacion: respuesta.mensaje,
+          origen: respuesta.origen_explicacion,
+        });
+      } else {
+        setMensajes([
+          ...nuevos,
+          { rol: 'asistente', texto: respuesta.mensaje, opciones: respuesta.opciones ?? [] },
+        ]);
+      }
     } catch (err) {
       // Se quita el mensaje que no llegó para que el historial siga siendo el real.
       setMensajes(mensajes);
@@ -85,14 +96,6 @@ export default function Reportar() {
     } finally {
       setCargando(false);
     }
-  };
-
-  const reiniciar = () => {
-    setMensajes([SALUDO]);
-    setDatos({});
-    setError(null);
-    setTerminado(false);
-    setFecha(new Date());
   };
 
   const ruta = unidad?.ruta;
@@ -111,6 +114,11 @@ export default function Reportar() {
       }
     >
       <header>
+        {sesion?.perfil === 'operador' && (
+          <Link to="/mis-reportes" className="reportar-volver">
+            ← Mis reportes
+          </Link>
+        )}
         <h1 className="reportar-titulo">Reportar</h1>
         <div className="texto-suave">
           {unidadId}
@@ -153,10 +161,18 @@ export default function Reportar() {
             mensajes={mensajes}
             cargando={cargando}
             error={error}
-            terminado={terminado}
+            terminado={Boolean(final)}
             onEnviar={enviar}
-            onReiniciar={reiniciar}
-          />
+          >
+            {final && (
+              <Resultado
+                resultado={final.resultado}
+                explicacion={final.explicacion}
+                origen={final.origen}
+                reportado={NOMBRE_SISTEMA[datos.sistema]?.toLowerCase()}
+              />
+            )}
+          </Chat>
         </Tarjeta>
         <Tarjeta titulo="Lo que recibe coordinación">
           <dl className="lista-pares">

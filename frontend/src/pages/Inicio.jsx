@@ -166,7 +166,7 @@ export default function Inicio() {
           ? { numero: numero.trim(), unidad: dato.trim().toUpperCase() }
           : { numero: numero.trim(), contrasena: dato },
       );
-      if (sesion.perfil === 'operador') navigate(`/reportar/${sesion.unidad}`, { replace: true });
+      if (sesion.perfil === 'operador') navigate('/mis-reportes', { replace: true });
       else if (sesion.perfil === 'coordinacion') navigate('/flota', { replace: true });
       else if (sesion.perfil === 'taller') navigate('/taller', { replace: true });
       else setError('Perfil no reconocido.');
